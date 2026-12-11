@@ -3,6 +3,7 @@ extends Node3D
 signal hit_target(target: Node)
 
 const PlacementEnemy = preload("res://scripts/placement_enemy.gd")
+const TrailPrototype = preload("res://scripts/projectile_trail_prototype.gd")
 const HIT_RADIUS := 0.60
 const SPIRAL_DURATION := 1.8
 const SPIRAL_RADIUS := 0.65
@@ -25,11 +26,13 @@ var impacted := false
 var spiraling := false
 var spiral_elapsed := 0.0
 var spiral_origin := Vector3.ZERO
+var ribbon: Trail3D
 
 
 func _ready() -> void:
 	_build_trail()
-	trail.emitting = true
+	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
+		ribbon = $WaterRibbon
 
 
 func configure(target: Node, shot_direction: Vector3, definition: TowerDefinition) -> void:
@@ -42,6 +45,11 @@ func configure(target: Node, shot_direction: Vector3, definition: TowerDefinitio
 	damage_type = definition.damage_type
 	bonus_vs_tags = definition.bonus_vs_tags.duplicate()
 	_update_orientation()
+	# Start the trail after the projectile has been placed at the muzzle.
+	if ribbon != null:
+		ribbon.emitting = true
+	else:
+		trail.emitting = true
 
 
 func _physics_process(delta: float) -> void:
@@ -105,6 +113,10 @@ func _water_firework() -> void:
 	impacted = true
 	rocket_visual.hide()
 	trail.emitting = false
+	if ribbon != null:
+		ribbon.emitting = false
+		# A length-limited ribbon keeps its last points when the rocket stops.
+		create_tween().tween_property(ribbon, "color:a", 0.0, 0.55)
 	# Put the burst in world space so its upward spout ignores the rocket's tilt.
 	global_basis = Basis.IDENTITY
 	_make_water_burst("WaterFirework", 80, 180.0, 4.0, 1.3)

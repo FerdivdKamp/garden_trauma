@@ -12,7 +12,7 @@ This is a prioritized working list, not a commitment to build every idea in the 
 
 - Finish the menu and HUD visual pass from the [menu theme plan](plans/menu-theme.md). Its shared theme foundation exists; most later visual tasks remain open.
 - Improve asset and terrain readability from the [art direction](plans/art-direction.md) and [tile system plan](plans/tile-system.md). The current rock is still a placeholder.
-- Improve level authoring: an ASCII converter, editor preview, or level picker are suggestions in [Build a tile level](../guides/build-tile-level.md). Choose the smallest tool that removes real friction.
+- The [level preview](../guides/build-tile-level.md) now shows registered maps and routes. Consider an ASCII converter if editing the map JSON becomes a bottleneck.
 - Extend the [Blender pipeline](plans/blender-asset-import.md) only for materials or validation problems encountered with actual assets.
 
 ## Design experiments, still undecided

@@ -1,5 +1,7 @@
 extends Node3D
 
+const LOADED_ROCKET_SCENE := preload("res://scenes/water_rocket_mesh.tscn")
+
 # Blender's pivot owns both the rotating plate and launcher arm. The pump is
 # separate: its scaler is at the bellows' bottom, so compression stays seated.
 @onready var yaw_pivot: Node3D = $TowerModel/Base/pivot
@@ -8,7 +10,6 @@ extends Node3D
 @onready var tower_body: Node3D = $TowerModel/Base/base_mesh
 @onready var accordion: Node3D = $TowerModel/Base/base_mesh/pump_scaler
 @onready var muzzle: Node3D = $TowerModel/Base/pivot/pitch/arm/muzzle
-@onready var loaded_rocket: Node3D = $TowerModel/Base/pivot/pitch/arm/muzzle/LoadedRocket
 
 # In the source, the right arm points along local -Z; the front is local -X.
 # Offset yaw so the front faces the target and the arm remains on its right.
@@ -17,6 +18,16 @@ const CLOSE_ELEVATION := 45.0
 const FAR_ELEVATION := 20.0
 
 var pump_tween: Tween
+var loaded_rocket: Node3D
+
+
+func _ready() -> void:
+	# Attach after the imported GLB is instantiated. The 4.8 export dropped the
+	# scene's nested override under the imported muzzle.
+	loaded_rocket = LOADED_ROCKET_SCENE.instantiate() as Node3D
+	loaded_rocket.name = "LoadedRocket"
+	loaded_rocket.scale = Vector3.ONE / $TowerModel.scale.x
+	muzzle.add_child(loaded_rocket)
 
 
 func aim_pitch(distance: float, attack_range: float, turn_speed: float, delta: float) -> bool:

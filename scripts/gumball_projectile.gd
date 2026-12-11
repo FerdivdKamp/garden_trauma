@@ -1,6 +1,7 @@
 extends Node3D
 
 const PlacementEnemy = preload("res://scripts/placement_enemy.gd")
+const TrailPrototype = preload("res://scripts/projectile_trail_prototype.gd")
 const HIT_RADIUS := 0.72
 const BOUNCE_SOUNDS: Array[AudioStream] = [
 	preload("res://assets/audio/sfx/towers/preliminary_gumball_bounce_01.wav"),
@@ -46,6 +47,13 @@ func configure(start: Vector3, endpoint: Vector3, definition: TowerDefinition, e
 	bounce_phase = float(variation.phase)
 	ball_color = color
 	(visual.material_override as StandardMaterial3D).albedo_color = color
+	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
+		# The visual hops while the projectile root tracks horizontal hit detection.
+		var ribbon := TrailPrototype.new()
+		ribbon.name = "GumballRibbon"
+		ribbon.color = color
+		ribbon.width = 0.09
+		visual.add_child(ribbon)
 	max_lifetime = remaining_distance / speed + 1.0
 	enemies = enemy_container
 

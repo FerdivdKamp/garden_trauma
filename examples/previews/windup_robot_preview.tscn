@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/previews/windup_robot_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/windup_robot_visual.tscn" id="2_robot"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.07, 0.11, 0.15, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.83, 0.95, 1)
+ambient_light_energy = 0.8
+
+[node name="WindupRobotPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="Robot" parent="." instance=ExtResource("2_robot")]
+scale = Vector3(3, 3, 3)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-2, 1.6, 2.3)
+current = true
+
+[node name="Lighting" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_preview")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, -0.4, 0)

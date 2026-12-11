@@ -58,7 +58,8 @@ func _run() -> void:
 	_check(Vector2(launch_direction.x, launch_direction.z).normalized().dot(Vector2(toward_enemy.x, toward_enemy.z).normalized()) > 0.99, "Pitched launcher points forward toward the target")
 	_check(launch_direction.y > 0.0 and launch_direction.y < 0.8, "Launcher pitches forward and upward")
 	_check(is_equal_approx(enemy.health, enemy.max_health), "Pump begins before damage")
-	await create_timer(0.26).timeout
+	# Step the pump tween directly so elapsed wall time cannot advance the rocket.
+	tower.water_model.pump_tween.custom_step(0.19)
 	var launched_rocket := garden.shot_effects.get_node_or_null("WaterRocketProjectile") as WaterRocketProjectile
 	_check(launched_rocket != null and launched_rocket.global_position.distance_to(tower.get_muzzle_position()) < 1.5, "Attack launches from the rotating muzzle")
 	if launched_rocket != null:
@@ -88,7 +89,17 @@ func _run() -> void:
 	var start := hit_point + Vector3(0, 0.8, 4.0)
 	var rocket := garden.shot_effects.fire_water_rocket(start, enemy, definition, Vector3(0, 1, -0.35)) as WaterRocketProjectile
 	rocket.set_physics_process(false)
-	_check(rocket.trail.emitting and not rocket.trail.local_coords, "Water droplets form a world-space trail")
+	if "--legacy-projectile-effects" not in OS.get_cmdline_user_args():
+		var ribbon := rocket.get_node_or_null("WaterRibbon") as Trail3D
+		_check(ribbon != null and ribbon.emitting, "Rocket emits a Trail3D ribbon")
+		_check(not rocket.trail.emitting, "The ribbon is the only flight trail in Trail3D mode")
+		if ribbon != null:
+			_check(absf(ribbon.global_basis.y.normalized().dot(rocket.direction)) < 0.001, "Ribbon's Y axis stays perpendicular to flight so it has width")
+			var settings := preload("res://data/water_rocket_trail.tres") as RocketTrailSettings
+			_check(is_equal_approx(ribbon.width, settings.width) and is_equal_approx(ribbon.max_length, settings.length), "Gameplay uses the authored trail dimensions")
+			_check(ribbon.color_gradient == settings.colours, "Gameplay uses the authored trail gradient")
+	else:
+		_check(rocket.trail.emitting and not rocket.trail.local_coords, "Legacy mode emits world-space droplets")
 	var nozzle_spray := garden.shot_effects.get_node_or_null("WaterNozzleSpray") as GPUParticles3D
 	_check(nozzle_spray != null and nozzle_spray.one_shot and nozzle_spray.lifetime < 0.35, "Launch emits a short separate nozzle burst")
 	var initial_direction := rocket.direction

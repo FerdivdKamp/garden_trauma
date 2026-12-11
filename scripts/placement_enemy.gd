@@ -14,6 +14,7 @@ signal objective_reached(enemy: Node)
 @onready var visual: Node3D = $Visual
 @onready var sphere: MeshInstance3D = $Visual/Sphere
 @onready var robot: Node3D = $Visual/Robot
+@onready var robot_animation: AnimationPlayer = $Visual/Robot/AnimationPlayer
 @onready var tank: Node3D = $Visual/Tank
 @onready var formula_car: Node3D = $Visual/FormulaCar
 @onready var battery_car: Node3D = $Visual/BatteryCar
@@ -30,9 +31,6 @@ var arm_right: Node3D
 var leg_left: Node3D
 var leg_right: Node3D
 var head: Node3D
-var antenna: Node3D
-var key: Node3D
-var animation_time := 0.0
 
 var enemy_type := 0
 var definition: UnitDefinition
@@ -55,6 +53,8 @@ const DEBRIS_COLLISION_LAYER := 1 << 19
 func _ready() -> void:
 	# Only the mesh is scaled: movement speed remains world units per second.
 	_bind_robot_pivots()
+	# Advance with the enemy so pausing its processing also freezes the pose.
+	robot_animation.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	if enemy_type >= 2:
 		# Vehicle bodies steer themselves; PathFollow still supplies the position.
 		rotation_mode = PathFollow3D.ROTATION_NONE
@@ -69,7 +69,10 @@ func _process(delta: float) -> void:
 		hit_bar_remaining = maxf(0.0, hit_bar_remaining - delta)
 		_update_bar_visibility()
 	if health > 0.0 and not reached_objective:
-		_animate_robot(delta)
+		if enemy_type == 0:
+			if not robot_animation.is_playing():
+				robot_animation.play(&"Walk")
+			robot_animation.advance(delta)
 		var route := get_parent() as Path3D
 		var step_speed := movement_speed
 		if enemy_type == 2:
@@ -179,31 +182,13 @@ func get_aim_position() -> Vector3:
 
 
 func _bind_robot_pivots() -> void:
-	# Blender empties become Node3D pivots in the imported GLB. Look them up
-	# inside the model so these references survive a later Blender re-export.
+	# Destruction detaches these imported pivots in their current walking pose.
 	arm_left = robot.find_child("Arm_L_Pivot", true, false) as Node3D
 	arm_right = robot.find_child("Arm_R_Pivot", true, false) as Node3D
 	leg_left = robot.find_child("Leg_L_Pivot", true, false) as Node3D
 	leg_right = robot.find_child("Leg_R_Pivot", true, false) as Node3D
 	head = robot.find_child("Head_Pivot", true, false) as Node3D
-	antenna = robot.find_child("Antenna_pivot", true, false) as Node3D
-	key = robot.find_child("Key_Pivot", true, false) as Node3D
-	assert(arm_left and arm_right and leg_left and leg_right and head and antenna and key)
-
-
-func _animate_robot(delta: float) -> void:
-	if enemy_type != 0:
-		return
-	animation_time += delta
-	var stride := sin(animation_time * 8.0) * 0.35
-	# The robot faces local -X, so local Z is the sideways hinge axis.
-	leg_left.rotation.z = stride
-	leg_right.rotation.z = -stride
-	arm_left.rotation.z = -stride * 0.65
-	arm_right.rotation.z = stride * 0.65
-	head.rotation.z = sin(animation_time * 3.0) * 0.05
-	antenna.rotation.z = sin(animation_time * 11.0) * 0.11
-	key.rotation.x += delta * 4.0
+	assert(arm_left and arm_right and leg_left and leg_right and head)
 
 
 func _route_heading() -> float:

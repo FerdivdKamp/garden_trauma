@@ -13,9 +13,13 @@ var crust_lobes: Array[MeshInstance3D] = []
 var molten_lobes: Array[MeshInstance3D] = []
 var hot_spots: Array[MeshInstance3D] = []
 var molten_material: StandardMaterial3D
+var molten_decal: Decal
 
 
 func _ready() -> void:
+	if "--legacy-lava-puddles" not in OS.get_cmdline_user_args():
+		_create_molten_decal()
+		return
 	crust = _disc("DarkCrust", Color("69202a"), 1.0, 0.035)
 	center = _disc("MoltenCenter", Color("f25a15"), 0.78, 0.055)
 	molten_material = center.material_override as StandardMaterial3D
@@ -45,6 +49,9 @@ func configure(target_cell: Vector2i, center_position: Vector3, shot: TowerDefin
 	impact_damage = shot.damage
 	damage_type = shot.damage_type
 	global_position = center_position + Vector3.UP * 0.12
+	if molten_decal != null:
+		molten_decal.size = Vector3(radius * 2.0, 0.48, radius * 2.0)
+		return
 	crust.scale.x = radius
 	crust.scale.z = radius * 0.94
 	center.scale.x = radius
@@ -68,6 +75,10 @@ func configure(target_cell: Vector2i, center_position: Vector3, shot: TowerDefin
 
 func _process(delta: float) -> void:
 	elapsed += delta
+	if molten_decal != null:
+		molten_decal.rotation.y = elapsed * 0.55
+		molten_decal.emission_energy = 0.85 + sin(elapsed * 3.0) * 0.35
+		return
 	center.rotation.y = sin(elapsed * 0.7) * 0.08
 	for index in hot_spots.size():
 		var spot := hot_spots[index]
@@ -77,12 +88,38 @@ func _process(delta: float) -> void:
 
 func cool() -> void:
 	set_process(false)
+	if molten_decal != null:
+		var fade := create_tween().set_parallel(true)
+		fade.tween_property(molten_decal, "modulate:a", 0.0, 0.4)
+		fade.tween_property(molten_decal, "emission_energy", 0.0, 0.4)
+		fade.chain().tween_callback(queue_free)
+		return
 	var cooling := create_tween()
 	cooling.set_parallel(true)
 	cooling.tween_property(molten_material, "emission_energy_multiplier", 0.0, 0.4)
 	cooling.tween_property(molten_material, "albedo_color", Color("4c3338"), 0.4)
 	cooling.tween_property(self, "scale", Vector3(0.65, 0.6, 0.65), 0.4)
 	cooling.chain().tween_callback(queue_free)
+
+
+func _create_molten_decal() -> void:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 0.68, 0.85, 1.0])
+	gradient.colors = PackedColorArray([
+		Color("ffd46a"), Color("fa8024"), Color("c94417"), Color("69202a"), Color("69202a00")
+	])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.42, 0.47)
+	texture.fill_to = Vector2(0.91, 0.47)
+	molten_decal = Decal.new()
+	molten_decal.name = "MoltenDecal"
+	molten_decal.texture_albedo = texture
+	molten_decal.texture_emission = texture
+	# A shallow projection keeps the effect near the path surface.
+	molten_decal.normal_fade = 0.65
+	add_child(molten_decal)
 
 
 func _disc(part_name: String, color: Color, size: float, y: float) -> MeshInstance3D:

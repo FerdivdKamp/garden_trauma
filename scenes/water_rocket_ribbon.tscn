@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/water_rocket_ribbon.gd" id="1_ribbon"]
+[ext_resource type="Resource" path="res://data/water_rocket_trail.tres" id="2_settings"]
+
+[sub_resource type="Curve" id="Curve_taper"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.55, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="WaterRibbon" type="Trail3D"]
+position = Vector3(0, -0.06, 0)
+rotation = Vector3(1.5707963, 0, 0)
+cast_shadow = 0
+emitting = false
+limit_mode = 1
+min_section_length = 0.06
+width_curve = SubResource("Curve_taper")
+script = ExtResource("1_ribbon")
+settings = ExtResource("2_settings")

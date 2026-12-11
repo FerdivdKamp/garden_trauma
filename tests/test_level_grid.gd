@@ -100,7 +100,6 @@ func _run() -> void:
 	_check(grid.is_buildable(Vector2i(5, 5)) and not grid.is_walkable(Vector2i(5, 5)), "Grass is buildable")
 	_check(grid.terrain_at(Vector2i(0, 0)) == "grass" and not grid.is_buildable(Vector2i(0, 0)), "Fence-edge grass stays clear of towers")
 	_check(not grid.is_buildable(Vector2i(5, 7)) and grid.is_walkable(Vector2i(5, 7)), "Sand is path only")
-	_check(not grid.is_buildable(Vector2i(5, 4)) and not grid.is_walkable(Vector2i(5, 4)), "Rock is blocked")
 	_check(grid.get_node("SPAWN") != null and grid.get_node("GOAL") != null, "Markers are visible")
 	_check(grid.route[0] == grid.spawn and grid.route[-1] == grid.objective, "Route joins spawn and goal")
 	grid.show_grid = true
@@ -116,6 +115,9 @@ func _run() -> void:
 	data.route[1] = [2, 7]
 	data.tiles[4] = "....?##............."
 	_check(grid._validate(data).contains("unknown terrain"), "Unknown terrain reports a clear error")
+	_check(grid.load_level("res://levels/data/garden_test_02.json"), "Garden 2 loads")
+	var rock_cell := Vector2i(8, 7)
+	_check(grid.terrain_at(rock_cell) == "blocked" and not grid.is_buildable(rock_cell) and not grid.is_walkable(rock_cell), "Rock is blocked")
 	if failures == 0:
 		print("Level grid tests passed")
 	quit(1 if failures > 0 else 0)
