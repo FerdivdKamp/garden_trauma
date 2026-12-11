@@ -13,13 +13,13 @@ The upgrade uses Godot `4.8.stable.mono.official.6b1d9928d`. The comparison buil
 
 The matched Garden 1 captures at 1600 × 900 and 1200 × 900 show comparable ambient fill, grass and path colors, and fence and tower shadows. The review was visual. Mobile does not support screen-space ambient occlusion, so the comparison covered the contact shading visible with the existing scene settings. [Godot renderer feature table](https://docs.godotengine.org/en/4.8/tutorials/rendering/renderers.html)
 
-The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the updated playtest executable at `windows-build/GardenTrauma-RocketSpray.exe`.
+The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the updated playtest executable at `windows-build/GardenTrauma-RocketRibbon.exe`.
 
 ## Effects and stress runs
 
 The successful first playtest was followed by enabling all three effects by default on the upgrade branch. The gumball trail follows the bouncing mesh while hit detection stays on its horizontal path. The rocket ribbon follows the muzzle-side water emitter. The lava decal rotates and pulses a projected texture, then fades it when the wave ends.
 
-Playtesting found that the original rocket ribbon was hard to see over the grass. The tuned ribbon is wider, uses a brighter blue gradient, and carries a spray that matches the muzzle splash's droplet size and tint. The launch splash bursts in place while the flight spray follows the rocket's path. Both trail emitters start after the rocket is positioned at launch. Garden 1 captures at the gameplay camera show the launch splash and the trail in flight.
+Playtesting found that the flight droplets were visible while the rocket ribbon nearly vanished. Godot 4.8 derives the ribbon width from the cross product of the trail node's Y axis and its direction of travel. The rocket points along local +Y, so a trail with the same orientation lost most of its width. The trail node is now rotated 90 degrees relative to the rocket. A Garden 1 capture from the gameplay camera shows the continuous ribbon on its own. The separate muzzle splash still fires at launch, and the original flight droplets are available through the legacy switch. [Godot 4.8 Trail3D implementation](https://github.com/godotengine/godot/blob/4.8-stable/scene/3d/trail_3d.cpp#L550-L594)
 
 From the project directory, use the matching `_console.exe` if `godot` is missing from PATH. Run the default effects or compare the previous effects using the two switches below.
 

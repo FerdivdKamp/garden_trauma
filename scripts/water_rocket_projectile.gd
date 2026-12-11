@@ -30,25 +30,27 @@ var ribbon: Trail3D
 
 
 func _ready() -> void:
-	var use_ribbon := TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args()
-	_build_trail(use_ribbon)
-	if use_ribbon:
+	_build_trail()
+	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
 		ribbon = TrailPrototype.new()
 		ribbon.name = "WaterRibbon"
 		# The distant gameplay camera needs a wider trail to read over bright grass.
-		ribbon.width = 0.65
+		ribbon.width = 0.42
 		ribbon.lifetime = 0.55
 		var water_width := Curve.new()
-		water_width.add_point(Vector2(0.0, 0.0))
-		water_width.add_point(Vector2(0.45, 0.86))
-		water_width.add_point(Vector2(1.0, 1.0))
+		water_width.add_point(Vector2(0.0, 1.0))
+		water_width.add_point(Vector2(0.55, 0.8))
+		water_width.add_point(Vector2(1.0, 0.0))
 		ribbon.width_curve = water_width
 		var water_colors := Gradient.new()
-		water_colors.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-		water_colors.colors = PackedColorArray([Color("168dde00"), Color("298dea"), Color("84edff")])
+		water_colors.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
+		water_colors.colors = PackedColorArray([Color("8cf0ff"), Color("298dea"), Color("168dde00")])
 		ribbon.color_gradient = water_colors
 		ribbon.emitting = false
 		ribbon.position = trail.position
+		# Trail3D derives its width from local Y crossed with the flight path.
+		# The rocket points along +Y, so keep the ribbon's Y perpendicular to it.
+		ribbon.rotation.x = PI * 0.5
 		add_child(ribbon)
 
 
@@ -62,10 +64,11 @@ func configure(target: Node, shot_direction: Vector3, definition: TowerDefinitio
 	damage_type = definition.damage_type
 	bonus_vs_tags = definition.bonus_vs_tags.duplicate()
 	_update_orientation()
-	# Both effects start after the projectile has been placed at the muzzle.
-	trail.emitting = true
+	# Start the trail after the projectile has been placed at the muzzle.
 	if ribbon != null:
 		ribbon.emitting = true
+	else:
+		trail.emitting = true
 
 
 func _physics_process(delta: float) -> void:
@@ -179,8 +182,8 @@ func _update_orientation() -> void:
 	quaternion = Quaternion(Vector3.UP, direction)
 
 
-func _build_trail(use_ribbon: bool) -> void:
-	trail.amount = 26 if use_ribbon else 38
+func _build_trail() -> void:
+	trail.amount = 38
 	trail.lifetime = 0.6
 	trail.local_coords = false
 	trail.emitting = false
@@ -193,15 +196,6 @@ func _build_trail(use_ribbon: bool) -> void:
 	process.color = Color("55dfff")
 	process.scale_min = 0.65
 	process.scale_max = 1.25
-	if use_ribbon:
-		# Match the muzzle splash's droplet size and tint. The gentler cone
-		# keeps the spray close to the rocket's path during flight.
-		process.color = Color.WHITE
-		process.scale_min = 1.35
-		process.scale_max = 1.8
-		process.spread = 38.0
-		process.initial_velocity_min = 0.55
-		process.initial_velocity_max = 1.5
 	trail.process_material = process
 	var droplet := SphereMesh.new()
 	droplet.radius = 0.045
