@@ -1,14 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/water_rocket_visual.gd" id="1_visual"]
 [ext_resource type="PackedScene" path="res://assets/models/towers/water_rocket_tower.glb" id="2_tower"]
-[ext_resource type="PackedScene" path="res://scenes/water_rocket_mesh.tscn" id="3_rocket"]
 
 [node name="WaterRocketTower" type="Node3D"]
 script = ExtResource("1_visual")
 
 [node name="TowerModel" parent="." instance=ExtResource("2_tower")]
 scale = Vector3(0.7, 0.7, 0.7)
-
-[node name="LoadedRocket" parent="TowerModel/Base/pivot/pitch/arm/muzzle" instance=ExtResource("3_rocket")]
-scale = Vector3(1.4285715, 1.4285715, 1.4285715)
