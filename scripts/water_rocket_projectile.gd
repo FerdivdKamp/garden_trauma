@@ -34,8 +34,19 @@ func _ready() -> void:
 	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
 		ribbon = TrailPrototype.new()
 		ribbon.name = "WaterRibbon"
-		ribbon.color = Color("55dfff")
-		ribbon.width = 0.14
+		# The distant gameplay camera needs a wider trail to read over bright grass.
+		ribbon.width = 0.52
+		ribbon.lifetime = 0.55
+		var water_width := Curve.new()
+		water_width.add_point(Vector2(0.0, 0.0))
+		water_width.add_point(Vector2(0.45, 0.86))
+		water_width.add_point(Vector2(1.0, 1.0))
+		ribbon.width_curve = water_width
+		var water_colors := Gradient.new()
+		water_colors.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		water_colors.colors = PackedColorArray([Color("168dde00"), Color("298dea"), Color("84edff")])
+		ribbon.color_gradient = water_colors
+		ribbon.emitting = false
 		ribbon.position = trail.position
 		add_child(ribbon)
 	else:
@@ -52,6 +63,9 @@ func configure(target: Node, shot_direction: Vector3, definition: TowerDefinitio
 	damage_type = definition.damage_type
 	bonus_vs_tags = definition.bonus_vs_tags.duplicate()
 	_update_orientation()
+	# The projectile is placed at the muzzle just before configure runs.
+	if ribbon != null:
+		ribbon.emitting = true
 
 
 func _physics_process(delta: float) -> void:
