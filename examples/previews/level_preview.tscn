@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/previews/level_preview.gd" id="1_preview"]
+[ext_resource type="Script" path="res://scripts/level_grid.gd" id="2_grid"]
+[ext_resource type="Environment" path="res://scenes/garden_environment.tres" id="3_environment"]
+[ext_resource type="Theme" path="res://ui/game_theme.tres" id="4_theme"]
+
+[node name="LevelPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="LevelGrid" type="Node3D" parent="."]
+script = ExtResource("2_grid")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("3_environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.46984634, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+light_color = Color(1, 0.94, 0.83, 1)
+light_energy = 1.3
+shadow_enabled = true
+shadow_blur = 1.5
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 57.34, 40.15)
+rotation_degrees = Vector3(-55, 0, 0)
+current = true
+fov = 35.0
+
+[node name="Controls" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="Controls"]
+offset_left = 16.0
+offset_top = 16.0
+theme = ExtResource("4_theme")
+
+[node name="Options" type="HBoxContainer" parent="Controls/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LevelLabel" type="Label" parent="Controls/Panel/Options"]
+layout_mode = 2
+text = "Level"
+
+[node name="Level" type="OptionButton" parent="Controls/Panel/Options"]
+custom_minimum_size = Vector2(158, 0)
+layout_mode = 2
+
+[node name="ShowRoute" type="CheckBox" parent="Controls/Panel/Options"]
+layout_mode = 2
+text = "Show route"
+
+[node name="Error" type="Label" parent="Controls"]
+visible = false
+offset_left = 16.0
+offset_top = 80.0
+theme = ExtResource("4_theme")
+text = ""

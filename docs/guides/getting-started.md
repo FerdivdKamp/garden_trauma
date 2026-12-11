@@ -10,6 +10,8 @@ If you played before player selection was added, enter a name and choose **Impor
 
 You can also open `scenes/tower_demo.tscn` or `scenes/tower_placement.tscn` and press **F6** to run a scene directly. The demo is a focused place to adjust tower behavior; the placement scene is the playable battle.
 
+Open `examples/previews/level_preview.tscn` and press **F6** to inspect Garden 1–3 or Tower Test from one picker. The same folder holds the robot walk and rocket trail previews. [Run a preview](playing-and-testing.md#run-a-preview)
+
 ## Read and edit the project
 
 - [Playing and testing](playing-and-testing.md) covers controls, saves, and test commands.

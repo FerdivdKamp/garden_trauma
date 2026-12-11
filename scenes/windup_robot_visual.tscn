@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b2ktiluqxyeag"]
 
 [ext_resource type="PackedScene" uid="uid://cvgjjy87fwwve" path="res://assets/models/units/robot.glb" id="1_model"]
 
@@ -184,11 +184,9 @@ _data = {
 &"Walk": SubResource("Animation_walk")
 }
 
-[node name="WindupRobotVisual" type="Node3D"]
+[node name="WindupRobotVisual" type="Node3D" unique_id=1210889491]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
+[node name="Model" parent="." unique_id=646763626 instance=ExtResource("1_model")]
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_robot")
-}
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=334241863]
+libraries/ = SubResource("AnimationLibrary_robot")

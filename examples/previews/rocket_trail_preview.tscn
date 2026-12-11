@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://16twasd4uq7e"]
+
+[ext_resource type="PackedScene" path="res://scenes/water_rocket_mesh.tscn" id="1_rocket"]
+[ext_resource type="PackedScene" path="res://scenes/water_rocket_ribbon.tscn" id="2_ribbon"]
+
+[sub_resource type="Curve3D" id="Curve_flight"]
+closed = true
+_data = {
+"points": PackedVector3Array(-2.2, 0, 0, 2.2, 0, 0, 0, 1, 2.2, 0, -0.5, 1.2, 0, 0.5, -1.2, 4, 1.8, 0, 2.2, 0, 0, -2.2, 0, 0, 0, 2.6, -2.2, 0, 0.5, -1.2, 0, -0.5, 1.2, -4, 1.8, 0),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
+
+[sub_resource type="Gradient" id="Gradient_water"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.54902, 0.941176, 1, 1, 0.160784, 0.552941, 0.917647, 1, 0.086275, 0.552941, 0.870588, 0)
+
+[sub_resource type="Animation" id="Animation_flight"]
+resource_name = "Flight"
+length = 3.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("FlightPath/FlightPosition:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 3.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("FlightPath/FlightPosition:progress_ratio")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_preview"]
+_data = {
+&"Flight": SubResource("Animation_flight"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.07, 0.11, 0.15, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.75, 0.83, 0.95, 1)
+ambient_light_energy = 0.8
+
+[node name="RocketTrailPreview" type="Node3D" unique_id=1748699882]
+
+[node name="FlightPath" type="Path3D" parent="." unique_id=1876513547]
+curve = SubResource("Curve_flight")
+
+[node name="FlightPosition" type="PathFollow3D" parent="FlightPath" unique_id=1778970396]
+transform = Transform3D(-4.3710532e-08, 0, -0.999981, 0, 0.9999788, 0, 0.99998045, 0, -4.3710557e-08, 0, 1, 2.2)
+
+[node name="Rocket" type="Node3D" parent="FlightPath/FlightPosition" unique_id=864977561]
+transform = Transform3D(1, 0, 0, 0, 7.54979e-08, 1, 0, -1, 7.54979e-08, 0, 0, 0)
+
+[node name="RocketMesh" parent="FlightPath/FlightPosition/Rocket" unique_id=1741904980 instance=ExtResource("1_rocket")]
+
+[node name="WaterRibbon" parent="FlightPath/FlightPosition/Rocket" unique_id=24578056 instance=ExtResource("2_ribbon")]
+transform = Transform3D(1, 2.3283064e-10, -1.4901161e-08, -2.9802322e-08, 7.5961e-08, -1.0000001, 6.9849193e-10, 0.99999994, 7.508788e-08, 0.045221567, -0.2844322, -0.0141175985)
+custom_aabb = AABB(-1.5095524, -0.25, -0.25, 1.7595524, 0.91399807, 4.0268664)
+emitting = true
+max_length = 3.85
+width = 0.25
+color_gradient = SubResource("Gradient_water")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1836158770]
+libraries/ = SubResource("AnimationLibrary_preview")
+autoplay = &"Flight"
+
+[node name="Camera" type="Camera3D" parent="." unique_id=235218886]
+transform = Transform3D(1, 0, 0, 0, 0.8472551, 0.5311862, 0, -0.5311862, 0.8472551, 0, 8, 10)
+projection = 1
+current = true
+size = 8.0
+
+[node name="Lighting" type="WorldEnvironment" parent="." unique_id=750215848]
+environment = SubResource("Environment_preview")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=546287554]
+transform = Transform3D(0.921061, 0.31675893, -0.22651806, 0, 0.5816831, 0.8134155, 0.38941833, -0.7492053, 0.5357656, 0, 0, 0)

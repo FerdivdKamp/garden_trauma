@@ -4,7 +4,7 @@ The Garden uses decorative meshes to break up repetition in the grass tiles. The
 
 ## Change how much appears
 
-Edit [`data/dressing/garden.json`](../../data/dressing/garden.json). Each object in `types` describes one decoration:
+Edit `data/dressing/garden.json`. Each object in `types` describes one decoration.
 
 | Field | Meaning |
 | --- | --- |
