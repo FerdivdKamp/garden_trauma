@@ -95,6 +95,9 @@ func _run() -> void:
 		_check(not rocket.trail.emitting, "The ribbon is the only flight trail in Trail3D mode")
 		if ribbon != null:
 			_check(absf(ribbon.global_basis.y.normalized().dot(rocket.direction)) < 0.001, "Ribbon's Y axis stays perpendicular to flight so it has width")
+			var settings := preload("res://data/water_rocket_trail.tres") as RocketTrailSettings
+			_check(is_equal_approx(ribbon.width, settings.width) and is_equal_approx(ribbon.max_length, settings.length), "Gameplay uses the authored trail dimensions")
+			_check(ribbon.color_gradient == settings.colours, "Gameplay uses the authored trail gradient")
 	else:
 		_check(rocket.trail.emitting and not rocket.trail.local_coords, "Legacy mode emits world-space droplets")
 	var nozzle_spray := garden.shot_effects.get_node_or_null("WaterNozzleSpray") as GPUParticles3D

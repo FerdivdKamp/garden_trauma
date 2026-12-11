@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="RocketTrailSettings" format=3]
+
+[ext_resource type="Script" path="res://scripts/rocket_trail_settings.gd" id="1_settings"]
+
+[sub_resource type="Gradient" id="Gradient_water"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(0.54902, 0.941176, 1, 1, 0.160784, 0.552941, 0.917647, 1, 0.086275, 0.552941, 0.870588, 0)
+
+[resource]
+script = ExtResource("1_settings")
+colours = SubResource("Gradient_water")

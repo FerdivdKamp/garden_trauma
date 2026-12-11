@@ -32,26 +32,7 @@ var ribbon: Trail3D
 func _ready() -> void:
 	_build_trail()
 	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
-		ribbon = TrailPrototype.new()
-		ribbon.name = "WaterRibbon"
-		# The distant gameplay camera needs a wider trail to read over bright grass.
-		ribbon.width = 0.42
-		ribbon.lifetime = 0.55
-		var water_width := Curve.new()
-		water_width.add_point(Vector2(0.0, 1.0))
-		water_width.add_point(Vector2(0.55, 0.8))
-		water_width.add_point(Vector2(1.0, 0.0))
-		ribbon.width_curve = water_width
-		var water_colors := Gradient.new()
-		water_colors.offsets = PackedFloat32Array([0.0, 0.65, 1.0])
-		water_colors.colors = PackedColorArray([Color("8cf0ff"), Color("298dea"), Color("168dde00")])
-		ribbon.color_gradient = water_colors
-		ribbon.emitting = false
-		ribbon.position = trail.position
-		# Trail3D derives its width from local Y crossed with the flight path.
-		# The rocket points along +Y, so keep the ribbon's Y perpendicular to it.
-		ribbon.rotation.x = PI * 0.5
-		add_child(ribbon)
+		ribbon = $WaterRibbon
 
 
 func configure(target: Node, shot_direction: Vector3, definition: TowerDefinition) -> void:
@@ -134,6 +115,8 @@ func _water_firework() -> void:
 	trail.emitting = false
 	if ribbon != null:
 		ribbon.emitting = false
+		# A length-limited ribbon keeps its last points when the rocket stops.
+		create_tween().tween_property(ribbon, "color:a", 0.0, 0.55)
 	# Put the burst in world space so its upward spout ignores the rocket's tilt.
 	global_basis = Basis.IDENTITY
 	_make_water_burst("WaterFirework", 80, 180.0, 4.0, 1.3)
