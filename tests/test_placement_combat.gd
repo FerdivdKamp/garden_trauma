@@ -28,9 +28,13 @@ func _run() -> void:
 	var path_forward := -red.global_transform.basis.z
 	var eye_forward := red.robot.global_transform.basis * Vector3.LEFT
 	_check(eye_forward.normalized().dot(path_forward.normalized()) > 0.99, "Robot eyes face along the path")
-	var key_before: float = red.key.rotation.x
+	var key := red.robot.find_child("Key_Pivot", true, false) as Node3D
+	var antenna := red.robot.find_child("Antenna_pivot", true, false) as Node3D
+	red.robot_animation.play(&"Walk")
+	red.robot_animation.seek(0.0, true)
+	var key_before := key.rotation.x
 	red._process(0.25)
-	_check(red.key.rotation.x > key_before and not is_zero_approx(red.antenna.rotation.z), "Robot key winds and antenna wobbles while moving")
+	_check(key.rotation.x > key_before and not is_zero_approx(antenna.rotation.z), "Robot key winds and antenna wobbles while moving")
 	_check(red.leg_left.rotation.z > 0.0 and red.leg_right.rotation.z < 0.0 and red.arm_left.rotation.z < 0.0 and red.arm_right.rotation.z > 0.0, "Arms and legs swing around the side hinge in opposing pairs")
 	_check(is_equal_approx(red.health, 50.0), "Robot starts at full health")
 	red.movement_speed = 4.0

@@ -133,9 +133,9 @@ The scales are applied in the current source. Blender still reports one generic 
 python tools/asset_pipeline.py export art/blender/units/robot.blend --blender-exe "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 ```
 
-`scenes/placement_enemy.tscn` instances the resulting `assets/models/units/robot.glb`. Its Blender empties import as Godot `Node3D` pivots. `scripts/placement_enemy.gd` rotates the arms, legs, head, antenna, and wind-up key while the robot moves. This is a temporary motion pass; replace it with Blender animations when those are ready. Keep the pivot names if the Godot script still uses them.
+`scenes/windup_robot_visual.tscn` instances the resulting `assets/models/units/robot.glb`. Open the visual scene, select **AnimationPlayer**, and choose **Walk** in the bottom Animation panel to play or scrub the loop. The tracks rotate the arms, legs, head, antenna, and wind-up key through their imported `Node3D` pivots. Preserve the pivot names and hierarchy on re-export so the tracks still resolve.
 
-The eyes point along the model's local `-X` axis. The enemy scene rotates only the imported Robot node 90 degrees around Y so its eyes align with `PathFollow3D`'s local `-Z` forward direction, and scales that node to four times the imported size. The arms and legs swing around their local `Z` axes, which run sideways through their pivots. Keep the scene rotation when re-exporting the current Blender source; if a future source faces local `-Z`, remove the scene rotation.
+The eyes point along the model's local `-X` axis. The enemy scene rotates the Robot visual 90 degrees around Y so its eyes align with `PathFollow3D`'s local `-Z` forward direction. The arms and legs swing around their local `Z` axes. The enemy advances the same Walk clip during gameplay while the path controls its position.
 
 The second enemy still uses the blue sphere placeholder. The robot, car and other enemy visuals share the same `Visual` parent so the existing visual scale control works for each. The car points along Blender +Y, which exports as Godot -Z, and its current dimensions fit the path without additional scene scaling.
 
