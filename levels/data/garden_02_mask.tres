@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MaskedGardenLayout" format=3]
+
+[ext_resource type="Script" path="res://scripts/masked_garden_layout.gd" id="1_layout"]
+[ext_resource type="Curve3D" path="res://levels/data/garden_02_route.tres" id="2_route"]
+
+[resource]
+script = ExtResource("1_layout")
+seed = 42018
+route = ExtResource("2_route")
+rock_beds = Array[Rect2i]([Rect2i(8, 7, 3, 1), Rect2i(15, 12, 1, 2), Rect2i(3, 15, 2, 1)])

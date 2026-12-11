@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/tower_placement.tscn" id="1_battle"]
+[ext_resource type="Curve3D" path="res://levels/data/garden_01_route.tres" id="3_route"]
+
+[node name="Garden01Mask" instance=ExtResource("1_battle")]
+level_override = "garden_test_01"
+
+[node name="PlacementPath" parent="." index="1"]
+curve = ExtResource("3_route")

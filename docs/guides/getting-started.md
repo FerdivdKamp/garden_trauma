@@ -10,6 +10,8 @@ If you played before player selection was added, enter a name and choose **Impor
 
 You can also open `scenes/tower_demo.tscn` or `scenes/tower_placement.tscn` and press **F6** to run a scene directly. The demo is a focused place to adjust tower behavior; the placement scene is the playable battle.
 
+The three campaign gardens use continuous ground. To edit a route, open `scenes/garden_01_mask.tscn`, `scenes/garden_02_mask.tscn`, or `scenes/garden_03_mask.tscn` and select **PlacementPath**. Edit the Bézier handles in the 3D viewport and save the external curve resource. Press **F6** to regenerate the sand mask and play that garden directly. Tower placement still snaps to cells and checks the whole base for path clearance. Lava keeps one puddle per cell and lands on the curve in that cell.
+
 Open `examples/previews/level_preview.tscn` and press **F6** to inspect Garden 1–3 or Tower Test from one picker. The same folder holds the robot walk and rocket trail previews. [Run a preview](playing-and-testing.md#run-a-preview)
 
 ## Read and edit the project

@@ -82,6 +82,7 @@ func _run() -> void:
 	_check(demo.shot_effects.get_node_or_null("LaserBeam") != null, "Laser Tower draws a laser beam")
 	var beam := demo.shot_effects.get_node_or_null("LaserBeam") as MeshInstance3D
 	_check(beam != null and beam.mesh == demo.shot_effects.laser_template.mesh, "Laser reuses its preloaded mesh")
+	_check(beam != null and beam.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "The live laser beam casts no shadow")
 	var red_hit := demo.shot_effects.get_node_or_null("RedHit") as GPUParticles3D
 	_check(red_hit != null and red_hit.process_material == demo.shot_effects.red_hit_template.process_material, "Laser reuses red hit particles")
 	_check(red_hit != null and red_hit.global_position.is_equal_approx(red.get_aim_position()), "Laser impact appears at the robot's AimPoint")

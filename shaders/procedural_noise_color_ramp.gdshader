@@ -31,6 +31,13 @@ uniform float grass_color_strength = 0.85;
 uniform float grass_detail_scale = 0.0;
 uniform float grass_detail_strength = 0.0;
 uniform float grass_roughness_variation = 0.0;
+uniform bool use_sand_mask = false;
+uniform sampler2D sand_mask : filter_linear, repeat_disable;
+uniform vec2 sand_mask_world_size = vec2(40.0);
+uniform vec4 sand_color : source_color = vec4(0.72, 0.56, 0.36, 1.0);
+uniform float sand_lip_depth = 0.12;
+uniform float sand_lip_width = 0.18;
+uniform float sand_lip_shadow = 0.45;
 // The path supplies these per tile; other materials keep the effect disabled.
 uniform vec4 path_shadow_sides = vec4(0.0); // north, east, south, west
 uniform vec4 path_shadow_corners = vec4(0.0); // NE, SE, SW, NW
@@ -164,6 +171,30 @@ void fragment() {
 	grass_edge = max(grass_edge, path_shadow_corners.w * (1.0 - smoothstep(0.0, grass_width, distance(path_position, vec2(-0.45, -0.45)))));
 	ALBEDO = grass_color * (1.0 - shadow * path_shadow_strength) * (1.0 - grass_edge * grass_edge_strength);
 	ROUGHNESS = grass_roughness;
+	if (use_sand_mask) {
+		vec2 mask_uv = grass_world_xz / sand_mask_world_size + vec2(0.5);
+		float sand = texture(sand_mask, mask_uv).r;
+		float step_size = max(sand_lip_width, 0.001);
+		vec2 step_uv = vec2(step_size) / sand_mask_world_size;
+		float east = texture(sand_mask, mask_uv + vec2(step_uv.x, 0.0)).r;
+		float west = texture(sand_mask, mask_uv - vec2(step_uv.x, 0.0)).r;
+		float south = texture(sand_mask, mask_uv + vec2(0.0, step_uv.y)).r;
+		float north = texture(sand_mask, mask_uv - vec2(0.0, step_uv.y)).r;
+
+		// Treat mask coverage as a drop in height. Its gradient tilts the
+		// lighting normal toward the sand so the lip responds to the sun.
+		vec2 slope = vec2(east - west, south - north) * (sand_lip_depth / (2.0 * step_size));
+		vec3 lip_normal = vec3(slope.x, 0.0, slope.y);
+		NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * lip_normal);
+
+		// Darken the recessed sand beside the lip, including on the lit side.
+		float nearby_grass = 1.0 - min(min(east, west), min(south, north));
+		float contact_shadow = sand * nearby_grass * sand_lip_shadow;
+		float grain = value_noise(vec3(grass_world_xz * 16.0, 29.0));
+		vec3 sand_surface = sand_color.rgb * mix(0.82, 1.1, grain) * (1.0 - contact_shadow);
+		ALBEDO = mix(ALBEDO, sand_surface, sand);
+		ROUGHNESS = mix(ROUGHNESS, 0.96, sand);
+	}
 	METALLIC = material_metallic;
 	SPECULAR = material_specular;
 }

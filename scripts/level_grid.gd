@@ -12,7 +12,7 @@ const TILE_SCENES := {
 	"blocked": preload("res://scenes/tiles/tile_blocked_placeholder.tscn"),
 }
 
-@export_file("*.json") var level_file := "res://levels/data/garden_test_01.json"
+@export_file("*.json", "*.tres") var level_file := "res://levels/data/garden_test_01.json"
 @export_file("*.json") var dressing_file := "res://data/dressing/garden.json"
 @export_range(1, 4, 1) var fence_horizontal_scale := 2
 @export_range(1.0, 6.0, 0.25) var fence_height_scale := 4.0
@@ -186,7 +186,7 @@ func terrain_at(cell: Vector2i) -> String:
 	return TERRAIN[tiles[cell.y].substr(cell.x, 1)]
 
 
-func is_buildable(cell: Vector2i) -> bool:
+func is_buildable(cell: Vector2i, _footprint_radius := 0.0) -> bool:
 	# The fence sits on the grid boundary. A tower centered in an outer cell
 	# would overlap it, even though that cell now uses grass for its visual.
 	if cell.x == 0 or cell.y == 0 or cell.x == width - 1 or cell.y == height - 1:
@@ -198,10 +198,28 @@ func is_walkable(cell: Vector2i) -> bool:
 	return terrain_at(cell) == "path_sand"
 
 
+func path_target_position(cell: Vector2i) -> Vector3:
+	return grid_to_world(cell)
+
+
+func make_route_curve() -> Curve3D:
+	var curve := Curve3D.new()
+	for cell in route:
+		curve.add_point(grid_to_world(cell))
+	return curve
+
+
 func _rebuild_visuals() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
+	_build_ground()
+	_build_dressing_and_markers()
+	_update_debug()
+	_apply_grass_palette()
+
+
+func _build_ground() -> void:
 	for z in height:
 		for x in width:
 			var cell := Vector2i(x, z)
@@ -222,6 +240,9 @@ func _rebuild_visuals() -> void:
 			tile.name = "Tile_%d_%d" % [x, z]
 			tile.position = grid_to_world(cell)
 			add_child(tile)
+
+
+func _build_dressing_and_markers() -> void:
 	var border := LevelBorder.new()
 	border.name = "Border"
 	add_child(border)
@@ -234,7 +255,8 @@ func _rebuild_visuals() -> void:
 	dressing.name = "Dressing"
 	add_child(dressing)
 	dressing.build(self, dressing_file)
-	for pair in [[spawn, "SPAWN", "START", Color("ffb18b")], [objective, "GOAL", "FINISH", Color("a9d9ff")]]:
+	var curve := make_route_curve()
+	for pair in [[0, "SPAWN", "START", Color("ffb18b")], [curve.point_count - 1, "GOAL", "FINISH", Color("a9d9ff")]]:
 		var marker := Label3D.new()
 		marker.name = pair[1]
 		marker.text = pair[2]
@@ -246,10 +268,8 @@ func _rebuild_visuals() -> void:
 		marker.outline_size = 12
 		marker.outline_modulate = Color("182921")
 		marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		marker.position = grid_to_world(pair[0]) + Vector3(0, 1.35, 0)
+		marker.position = curve.get_point_position(pair[0]) + Vector3(0, 1.35, 0)
 		add_child(marker)
-	_update_debug()
-	_apply_grass_palette()
 
 
 func _apply_grass_palette() -> void:
@@ -289,11 +309,14 @@ func _update_debug() -> void:
 				label.position = grid_to_world(Vector2i(x, z)) + Vector3(0, 0.15, 0)
 				labels.add_child(label)
 	if show_route:
+		var points := make_route_curve().tessellate()
+		if points.size() < 2:
+			return
 		var mesh := ImmediateMesh.new()
 		mesh.surface_begin(Mesh.PRIMITIVE_LINES)
-		for index in route.size() - 1:
-			mesh.surface_add_vertex(grid_to_world(route[index]) + Vector3(0, 0.08, 0))
-			mesh.surface_add_vertex(grid_to_world(route[index + 1]) + Vector3(0, 0.08, 0))
+		for index in points.size() - 1:
+			mesh.surface_add_vertex(points[index] + Vector3(0, 0.08, 0))
+			mesh.surface_add_vertex(points[index + 1] + Vector3(0, 0.08, 0))
 		mesh.surface_end()
 		_add_overlay("RouteOverlay", mesh, Color.YELLOW)
 

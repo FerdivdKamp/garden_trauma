@@ -11,7 +11,7 @@ static func lanes(grid: LevelGrid, origin: Vector2i) -> Array[Dictionary]:
 		var direction := DIRECTIONS[index]
 		var cells: Array[Vector2i] = []
 		var cell := origin + direction
-		while grid.is_walkable(cell):
+		while grid.terrain_at(cell) == "path_sand":
 			cells.append(cell)
 			cell += direction
 		if not cells.is_empty():

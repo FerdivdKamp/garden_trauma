@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://examples/previews/level_preview.gd" id="1_preview"]
-[ext_resource type="Script" path="res://scripts/level_grid.gd" id="2_grid"]
+[ext_resource type="Script" path="res://scripts/masked_garden.gd" id="2_grid"]
 [ext_resource type="Environment" path="res://scenes/garden_environment.tres" id="3_environment"]
 [ext_resource type="Theme" path="res://ui/game_theme.tres" id="4_theme"]
 
@@ -10,6 +10,7 @@ script = ExtResource("1_preview")
 
 [node name="LevelGrid" type="Node3D" parent="."]
 script = ExtResource("2_grid")
+level_file = "res://levels/data/garden_01_mask.tres"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("3_environment")

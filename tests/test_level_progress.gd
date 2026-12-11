@@ -43,9 +43,9 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var garden := current_scene
-	_check(garden.level_id == "garden_test_01" and garden.grid.level_file == "res://levels/data/garden_test_01.json", "First level loads its map")
+	_check(garden.level_id == "garden_test_01" and garden.grid.level_file == "res://levels/data/garden_01_mask.tres", "First level loads its masked map")
 	_check(garden.waves.schedule_file == "res://levels/waves/garden_test_01.json", "First level loads its waves")
-	var first_route_size: int = garden.grid.route.size()
+	var first_curve: Curve3D = garden.path.curve
 	var escaped_enemy := Node.new()
 	garden._on_enemy_objective_reached(escaped_enemy)
 	escaped_enemy.free()
@@ -64,8 +64,13 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 	var second := current_scene
-	_check(second.level_id == "garden_test_02" and second.grid.level_file == "res://levels/data/garden_test_02.json", "Next level loads its own map")
-	_check(second.grid.error_message == "" and second.grid.route.size() > first_route_size, "Second map has a valid, distinct route")
+	_check(second.level_id == "garden_test_02" and second.grid.level_file == "res://levels/data/garden_02_mask.tres", "Next level loads its own masked map")
+	_check(second.grid.error_message == "" and second.path.curve != first_curve, "Second map has a valid, distinct route")
+	_check(second.grid.get_node_or_null("MaskedGround") != null and second.grid.get_node_or_null("Tile_0_0") == null, "Garden 2 renders continuous terrain")
+	_check(not second.grid.is_buildable(Vector2i(9, 7)), "Garden 2 retains its interior rock bed")
+	for cell: Vector2i in second.grid.route:
+		var target: Vector3 = second.grid.path_target_position(cell)
+		_check(second.grid.is_walkable(cell) and second.grid.world_to_grid(target) == cell, "A winding path cell has a valid lava target")
 	_check(second.waves.schedule_file == "res://levels/waves/garden_test_02.json" and second.waves.waves.size() == 4, "Second level loads its own waves")
 	second.objective_health = 1
 	second.waves.start_next_wave()
