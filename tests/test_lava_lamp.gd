@@ -14,10 +14,14 @@ func _run() -> void:
 	_check(definition != null and definition.firing_mode == "tile", "Lava definition loads")
 	var scene := load("res://scenes/tower_placement.tscn") as PackedScene
 	var garden := scene.instantiate()
+	root.get_node("LevelProgress").selected_level_id = "tower_test"
 	root.add_child(garden)
 	garden._select_tower(5)
 	garden.place_tower(Vector3(-8, 0, 8))
 	_check(garden.placed_towers.get_child_count() == 1, "Lava lamp can be placed")
+	if garden.placed_towers.get_child_count() != 1:
+		quit(1)
+		return
 	var tower := garden.placed_towers.get_child(0) as Node3D
 	var attack := tower.get_node("Attack")
 	_check(tower.lava_model != null and tower.lava_model.muzzle != null, "Placeholder has a working muzzle")
@@ -55,6 +59,9 @@ func _run() -> void:
 	_check(projectile != null and projectile.cell == cell, "Projectile aims at the tile")
 	projectile._process(2.0)
 	_check(garden.lava_field.puddles.size() == 1, "Impact creates one puddle")
+	if "--prototype-lava-decal" in OS.get_cmdline_user_args():
+		var puddle := garden.lava_field.puddles.get(cell) as Node3D
+		_check(puddle != null and puddle.get_node_or_null("MoltenDecal") is Decal, "Puddle projects a Decal")
 	_check(enemy.health < enemy.max_health and second.health < second.max_health, "Impact damages both enemies")
 	var before: float = enemy.health
 	var second_before: float = second.health

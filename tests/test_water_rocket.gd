@@ -58,7 +58,8 @@ func _run() -> void:
 	_check(Vector2(launch_direction.x, launch_direction.z).normalized().dot(Vector2(toward_enemy.x, toward_enemy.z).normalized()) > 0.99, "Pitched launcher points forward toward the target")
 	_check(launch_direction.y > 0.0 and launch_direction.y < 0.8, "Launcher pitches forward and upward")
 	_check(is_equal_approx(enemy.health, enemy.max_health), "Pump begins before damage")
-	await create_timer(0.26).timeout
+	# Step the pump tween directly so elapsed wall time cannot advance the rocket.
+	tower.water_model.pump_tween.custom_step(0.19)
 	var launched_rocket := garden.shot_effects.get_node_or_null("WaterRocketProjectile") as WaterRocketProjectile
 	_check(launched_rocket != null and launched_rocket.global_position.distance_to(tower.get_muzzle_position()) < 1.5, "Attack launches from the rotating muzzle")
 	if launched_rocket != null:
@@ -88,7 +89,11 @@ func _run() -> void:
 	var start := hit_point + Vector3(0, 0.8, 4.0)
 	var rocket := garden.shot_effects.fire_water_rocket(start, enemy, definition, Vector3(0, 1, -0.35)) as WaterRocketProjectile
 	rocket.set_physics_process(false)
-	_check(rocket.trail.emitting and not rocket.trail.local_coords, "Water droplets form a world-space trail")
+	if "--prototype-projectile-trails" in OS.get_cmdline_user_args():
+		var ribbon := rocket.get_node_or_null("WaterRibbon")
+		_check(ribbon != null and ribbon.is_class("Trail3D") and ribbon.emitting, "Rocket emits a Trail3D ribbon")
+	else:
+		_check(rocket.trail.emitting and not rocket.trail.local_coords, "Water droplets form a world-space trail")
 	var nozzle_spray := garden.shot_effects.get_node_or_null("WaterNozzleSpray") as GPUParticles3D
 	_check(nozzle_spray != null and nozzle_spray.one_shot and nozzle_spray.lifetime < 0.35, "Launch emits a short separate nozzle burst")
 	var initial_direction := rocket.direction

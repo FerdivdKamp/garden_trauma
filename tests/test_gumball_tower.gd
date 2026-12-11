@@ -29,6 +29,7 @@ func _run() -> void:
 
 	var scene := load("res://scenes/tower_placement.tscn") as PackedScene
 	var garden := scene.instantiate()
+	root.get_node("LevelProgress").selected_level_id = "tower_test"
 	root.add_child(garden)
 	garden.currency = 1000
 	var definition := garden.tower_definitions["gumball"] as TowerDefinition
@@ -42,6 +43,9 @@ func _run() -> void:
 	garden._update_lane(cell)
 	_check(garden.can_place_at(point), "Gumball can sit beside a straight path")
 	_check(garden.lane_options[garden.lane_index].cells.size() == 7, "Longest lane covers seven path tiles")
+	if garden.lane_preview == null:
+		quit(1)
+		return
 	_check(garden.lane_preview.get_child_count() == 9, "Preview has seven tiles and an arrow")
 	garden._cycle_lane()
 	_check(garden.lane_index == 0, "Only valid directions are cycled")
@@ -83,6 +87,9 @@ func _run() -> void:
 	var third_ball := garden.shot_effects.get_child(before_shots + 2) as Projectile
 	_check(first_ball.ball_color != second_ball.ball_color and second_ball.ball_color != third_ball.ball_color and first_ball.ball_color != third_ball.ball_color, "One volley has distinct colors")
 	_check((first_ball.visual.material_override as StandardMaterial3D).albedo_color == first_ball.ball_color, "Configured color reaches the visible sphere")
+	if "--prototype-projectile-trails" in OS.get_cmdline_user_args():
+		var ribbon := first_ball.visual.get_node_or_null("GumballRibbon")
+		_check(ribbon != null and ribbon.is_class("Trail3D") and ribbon.emitting, "Trail follows the bouncing mesh")
 	_check(not is_equal_approx(first_ball.direction.z, second_ball.direction.z) and is_zero_approx(first_ball.direction.y), "Balls choose independent horizontal angles")
 	_check(not is_equal_approx(first_ball.speed, second_ball.speed), "Balls choose independent speeds")
 	_check(not is_equal_approx(first_ball.bounce_height, third_ball.bounce_height) and not is_equal_approx(first_ball.bounce_frequency, third_ball.bounce_frequency), "Balls choose independent bounces")

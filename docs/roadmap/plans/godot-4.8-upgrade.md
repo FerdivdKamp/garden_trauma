@@ -1,5 +1,7 @@
 # Upgrade Garden Trauma to Godot 4.8 stable
 
+See the [verification report](godot-4.8-verification.md) for the run results, evidence, and remaining gaps.
+
 Upgrade Garden Trauma from the current Godot 4.7 baseline on the `godot-4.8-upgrade` branch. Keep the game playable and verify the engine migration before introducing visual experiments. Put migration fixes and experiments in separate commits so each can be reviewed and tested on its own.
 
 Use this executable to open the editor:
