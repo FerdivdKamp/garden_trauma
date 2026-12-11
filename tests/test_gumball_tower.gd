@@ -87,9 +87,11 @@ func _run() -> void:
 	var third_ball := garden.shot_effects.get_child(before_shots + 2) as Projectile
 	_check(first_ball.ball_color != second_ball.ball_color and second_ball.ball_color != third_ball.ball_color and first_ball.ball_color != third_ball.ball_color, "One volley has distinct colors")
 	_check((first_ball.visual.material_override as StandardMaterial3D).albedo_color == first_ball.ball_color, "Configured color reaches the visible sphere")
-	if "--prototype-projectile-trails" in OS.get_cmdline_user_args():
-		var ribbon := first_ball.visual.get_node_or_null("GumballRibbon")
+	var ribbon := first_ball.visual.get_node_or_null("GumballRibbon")
+	if "--legacy-projectile-effects" not in OS.get_cmdline_user_args():
 		_check(ribbon != null and ribbon.is_class("Trail3D") and ribbon.emitting, "Trail follows the bouncing mesh")
+	else:
+		_check(ribbon == null, "Legacy mode leaves the gumball without a ribbon")
 	_check(not is_equal_approx(first_ball.direction.z, second_ball.direction.z) and is_zero_approx(first_ball.direction.y), "Balls choose independent horizontal angles")
 	_check(not is_equal_approx(first_ball.speed, second_ball.speed), "Balls choose independent speeds")
 	_check(not is_equal_approx(first_ball.bounce_height, third_ball.bounce_height) and not is_equal_approx(first_ball.bounce_frequency, third_ball.bounce_frequency), "Balls choose independent bounces")

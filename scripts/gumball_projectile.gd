@@ -47,7 +47,7 @@ func configure(start: Vector3, endpoint: Vector3, definition: TowerDefinition, e
 	bounce_phase = float(variation.phase)
 	ball_color = color
 	(visual.material_override as StandardMaterial3D).albedo_color = color
-	if TrailPrototype.FLAG in OS.get_cmdline_user_args():
+	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
 		# The visual hops while the projectile root tracks horizontal hit detection.
 		var ribbon := TrailPrototype.new()
 		ribbon.name = "GumballRibbon"

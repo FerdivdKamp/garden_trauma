@@ -1,6 +1,6 @@
 extends Trail3D
 
-const FLAG := "--prototype-projectile-trails"
+const LEGACY_EFFECTS_FLAG := "--legacy-projectile-effects"
 
 
 func _init() -> void:

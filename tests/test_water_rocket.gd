@@ -89,7 +89,7 @@ func _run() -> void:
 	var start := hit_point + Vector3(0, 0.8, 4.0)
 	var rocket := garden.shot_effects.fire_water_rocket(start, enemy, definition, Vector3(0, 1, -0.35)) as WaterRocketProjectile
 	rocket.set_physics_process(false)
-	if "--prototype-projectile-trails" in OS.get_cmdline_user_args():
+	if "--legacy-projectile-effects" not in OS.get_cmdline_user_args():
 		var ribbon := rocket.get_node_or_null("WaterRibbon")
 		_check(ribbon != null and ribbon.is_class("Trail3D") and ribbon.emitting, "Rocket emits a Trail3D ribbon")
 	else:

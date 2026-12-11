@@ -31,7 +31,7 @@ var ribbon: Trail3D
 
 func _ready() -> void:
 	_build_trail()
-	if TrailPrototype.FLAG in OS.get_cmdline_user_args():
+	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
 		ribbon = TrailPrototype.new()
 		ribbon.name = "WaterRibbon"
 		ribbon.color = Color("55dfff")

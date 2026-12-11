@@ -17,7 +17,7 @@ var molten_decal: Decal
 
 
 func _ready() -> void:
-	if "--prototype-lava-decal" in OS.get_cmdline_user_args():
+	if "--legacy-lava-puddles" not in OS.get_cmdline_user_args():
 		_create_molten_decal()
 		return
 	crust = _disc("DarkCrust", Color("69202a"), 1.0, 0.035)

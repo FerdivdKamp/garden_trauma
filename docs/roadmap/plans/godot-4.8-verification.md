@@ -13,23 +13,26 @@ The upgrade uses Godot `4.8.stable.mono.official.6b1d9928d`. The comparison buil
 
 The matched Garden 1 captures at 1600 × 900 and 1200 × 900 show comparable ambient fill, grass and path colors, and fence and tower shadows. The review was visual. Mobile does not support screen-space ambient occlusion, so the comparison covered the contact shading visible with the existing scene settings. [Godot renderer feature table](https://docs.godotengine.org/en/4.8/tutorials/rendering/renderers.html)
 
-The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the local release executable at `windows-build/GardenTrauma.exe`.
+The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the updated playtest executable at `windows-build/GardenTrauma-Effects.exe`.
 
 ## Effects and stress runs
 
-From the project directory, use the matching `_console.exe` if `godot` is missing from PATH. The effects are opt-in. The gumball trail follows the bouncing mesh while hit detection stays on its horizontal path. The rocket ribbon follows the muzzle-side water emitter. The lava prototype rotates and pulses a projected texture, then fades it when the wave ends.
+The successful first playtest was followed by enabling all three effects by default on the upgrade branch. The gumball trail follows the bouncing mesh while hit detection stays on its horizontal path. The rocket ribbon follows the muzzle-side water emitter. The lava decal rotates and pulses a projected texture, then fades it when the wave ends.
+
+From the project directory, use the matching `_console.exe` if `godot` is missing from PATH. Run the default effects or compare the previous effects using the two switches below.
 
 ```powershell
-godot --audio-driver Dummy --path . -- --prototype-projectile-trails --prototype-lava-decal
-godot --audio-driver Dummy --path . --script res://tools/benchmark_garden_effects.gd -- --stress --prototype-projectile-trails --prototype-lava-decal
+godot --audio-driver Dummy --path .
+godot --audio-driver Dummy --path . -- --legacy-projectile-effects --legacy-lava-puddles
+godot --audio-driver Dummy --path . --script res://tools/benchmark_garden_effects.gd -- --stress
 ```
 
-In the game, choose **Tower Test** to place all three towers. For the benchmark, omit `--stress` for 20 enemies or either prototype flag to measure the corresponding default effect. The benchmark uses an RTX 2080 Super Max-Q at 1600 × 900 with VSync disabled, eight puddles, and a volley of three rockets and three gumballs each second. It samples six seconds after a three-second warmup. The capture is saved under `user://garden_effects_benchmark.png`.
+In the game, choose **Tower Test** to place all three towers. For the benchmark, omit `--stress` for 20 enemies. Add either legacy switch after `--` to compare its effect independently. The benchmark uses an RTX 2080 Super Max-Q at 1600 × 900 with VSync disabled, eight puddles, and a volley of three rockets and three gumballs each second. It samples six seconds after a three-second warmup. The capture is saved under `user://garden_effects_benchmark.png`.
 
 | First pass | 20 enemies median / p95 | 100 enemies median / p95 |
 | --- | ---: | ---: |
 | 4.7.2 default | 9.09 / 16.36 ms | 14.82 / 19.63 ms |
-| 4.8 default | 7.75 / 13.39 ms | 17.58 / 30.22 ms |
+| 4.8 legacy effects | 7.75 / 13.39 ms | 17.58 / 30.22 ms |
 | 4.8 prototype trails and decals | 4.81 / 9.53 ms | 27.47 / 101.80 ms |
 
-The muted repeat at 100 enemies ran in reverse order. Median and p95 were 17.70 and 25.72 ms on 4.7.2, 17.89 and 25.68 ms on 4.8 with default effects, and 18.82 and 27.54 ms with both prototypes. The large spike in the first prototype run did not reproduce. All nine runs cleared the lava effects. The prototypes stay opt-in because the short runs varied and measure the changes together.
+The muted repeat at 100 enemies ran in reverse order. Median and p95 were 17.70 and 25.72 ms on 4.7.2, 17.89 and 25.68 ms on 4.8 with legacy effects, and 18.82 and 27.54 ms with both prototypes. The large spike in the first prototype run did not reproduce. All nine runs cleared the lava effects. The short runs varied and measure the changes together.

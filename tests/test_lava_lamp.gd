@@ -59,9 +59,11 @@ func _run() -> void:
 	_check(projectile != null and projectile.cell == cell, "Projectile aims at the tile")
 	projectile._process(2.0)
 	_check(garden.lava_field.puddles.size() == 1, "Impact creates one puddle")
-	if "--prototype-lava-decal" in OS.get_cmdline_user_args():
-		var puddle := garden.lava_field.puddles.get(cell) as Node3D
+	var puddle := garden.lava_field.puddles.get(cell) as Node3D
+	if "--legacy-lava-puddles" not in OS.get_cmdline_user_args():
 		_check(puddle != null and puddle.get_node_or_null("MoltenDecal") is Decal, "Puddle projects a Decal")
+	else:
+		_check(puddle != null and puddle.get_node_or_null("DarkCrust") is MeshInstance3D, "Legacy mode uses the mesh puddle")
 	_check(enemy.health < enemy.max_health and second.health < second.max_health, "Impact damages both enemies")
 	var before: float = enemy.health
 	var second_before: float = second.health
