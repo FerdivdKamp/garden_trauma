@@ -2,7 +2,7 @@
 
 ## Open the project
 
-1. Open the repository root, the folder containing `project.godot`, in Godot 4.7.
+1. Open the repository root, the folder containing `project.godot`, in Godot 4.8 stable.
 2. Press **F5** to run the game. The main menu opens first.
 3. Choose **Start**, enter a name and select **Start new game**, or choose an existing player to continue. Select Garden 1, place towers, and start a wave. Garden 2 unlocks when Garden 1 is completed.
 

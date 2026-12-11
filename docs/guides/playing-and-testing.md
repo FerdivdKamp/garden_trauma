@@ -26,7 +26,7 @@ For the older enemy playground, enable `debug_mode` on the `TowerPlacement` scen
 
 ## Run checks
 
-From the repository root, replace `godot` with the path to your Godot 4.7 executable if it is not on `PATH`:
+From the repository root, replace `godot` with the path to your Godot 4.8 executable if it is not on `PATH`. On Windows, use the matching `_console.exe` to see output in the terminal.
 
 ```powershell
 godot --headless --path . --script res://tests/test_basic_game_loop.gd
