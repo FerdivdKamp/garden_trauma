@@ -13,13 +13,13 @@ The upgrade uses Godot `4.8.stable.mono.official.6b1d9928d`. The comparison buil
 
 The matched Garden 1 captures at 1600 × 900 and 1200 × 900 show comparable ambient fill, grass and path colors, and fence and tower shadows. The review was visual. Mobile does not support screen-space ambient occlusion, so the comparison covered the contact shading visible with the existing scene settings. [Godot renderer feature table](https://docs.godotengine.org/en/4.8/tutorials/rendering/renderers.html)
 
-The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the updated playtest executable at `windows-build/GardenTrauma-RocketTrail.exe`.
+The test folder `.godot/upgrade48/` contains the side-by-side Garden screenshots, benchmark captures, export logs, and the updated playtest executable at `windows-build/GardenTrauma-RocketSpray.exe`.
 
 ## Effects and stress runs
 
 The successful first playtest was followed by enabling all three effects by default on the upgrade branch. The gumball trail follows the bouncing mesh while hit detection stays on its horizontal path. The rocket ribbon follows the muzzle-side water emitter. The lava decal rotates and pulses a projected texture, then fades it when the wave ends.
 
-Playtesting found that the original rocket ribbon was hard to see over the grass. The tuned ribbon is wider, uses a brighter blue gradient, and lasts longer. It starts emitting after the rocket is positioned at launch. A rendered capture at the gameplay camera confirmed it was visible during homing flight.
+Playtesting found that the original rocket ribbon was hard to see over the grass. The tuned ribbon is wider, uses a brighter blue gradient, and carries a spray that matches the muzzle splash's droplet size and tint. The launch splash bursts in place while the flight spray follows the rocket's path. Both trail emitters start after the rocket is positioned at launch. Garden 1 captures at the gameplay camera show the launch splash and the trail in flight.
 
 From the project directory, use the matching `_console.exe` if `godot` is missing from PATH. Run the default effects or compare the previous effects using the two switches below.
 

@@ -30,12 +30,13 @@ var ribbon: Trail3D
 
 
 func _ready() -> void:
-	_build_trail()
-	if TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args():
+	var use_ribbon := TrailPrototype.LEGACY_EFFECTS_FLAG not in OS.get_cmdline_user_args()
+	_build_trail(use_ribbon)
+	if use_ribbon:
 		ribbon = TrailPrototype.new()
 		ribbon.name = "WaterRibbon"
 		# The distant gameplay camera needs a wider trail to read over bright grass.
-		ribbon.width = 0.52
+		ribbon.width = 0.65
 		ribbon.lifetime = 0.55
 		var water_width := Curve.new()
 		water_width.add_point(Vector2(0.0, 0.0))
@@ -49,8 +50,6 @@ func _ready() -> void:
 		ribbon.emitting = false
 		ribbon.position = trail.position
 		add_child(ribbon)
-	else:
-		trail.emitting = true
 
 
 func configure(target: Node, shot_direction: Vector3, definition: TowerDefinition) -> void:
@@ -63,7 +62,8 @@ func configure(target: Node, shot_direction: Vector3, definition: TowerDefinitio
 	damage_type = definition.damage_type
 	bonus_vs_tags = definition.bonus_vs_tags.duplicate()
 	_update_orientation()
-	# The projectile is placed at the muzzle just before configure runs.
+	# Both effects start after the projectile has been placed at the muzzle.
+	trail.emitting = true
 	if ribbon != null:
 		ribbon.emitting = true
 
@@ -179,8 +179,8 @@ func _update_orientation() -> void:
 	quaternion = Quaternion(Vector3.UP, direction)
 
 
-func _build_trail() -> void:
-	trail.amount = 38
+func _build_trail(use_ribbon: bool) -> void:
+	trail.amount = 26 if use_ribbon else 38
 	trail.lifetime = 0.6
 	trail.local_coords = false
 	trail.emitting = false
@@ -193,6 +193,15 @@ func _build_trail() -> void:
 	process.color = Color("55dfff")
 	process.scale_min = 0.65
 	process.scale_max = 1.25
+	if use_ribbon:
+		# Match the muzzle splash's droplet size and tint. The gentler cone
+		# keeps the spray close to the rocket's path during flight.
+		process.color = Color.WHITE
+		process.scale_min = 1.35
+		process.scale_max = 1.8
+		process.spread = 38.0
+		process.initial_velocity_min = 0.55
+		process.initial_velocity_max = 1.5
 	trail.process_material = process
 	var droplet := SphereMesh.new()
 	droplet.radius = 0.045
