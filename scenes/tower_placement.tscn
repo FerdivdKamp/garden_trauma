@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://c8m2vb7a2xmjv" path="res://scripts/tower_placement.gd" id="1_placement"]
 [ext_resource type="PackedScene" path="res://scenes/placement_path.tscn" id="2_path"]
 [ext_resource type="Script" uid="uid://lj17pqkd0jk8" path="res://scripts/placement_shot_effects.gd" id="3_effects"]
-[ext_resource type="Script" uid="uid://byrr5srpyptff" path="res://scripts/level_grid.gd" id="4_grid"]
+[ext_resource type="Script" path="res://scripts/masked_garden.gd" id="4_grid"]
 [ext_resource type="Script" uid="uid://d160nplr1mnud" path="res://scripts/wave_controller.gd" id="5_waves"]
 [ext_resource type="Theme" uid="uid://dam468t37xtqy" path="res://ui/game_theme.tres" id="6_theme"]
 [ext_resource type="Environment" path="res://scenes/garden_environment.tres" id="7_environment"]

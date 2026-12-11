@@ -40,7 +40,7 @@ func launch(origin: Vector3, cell: Vector2i, shot: TowerDefinition) -> bool:
 	var projectile := LavaProjectileScript.new() as LavaProjectile
 	projectile.name = "LavaProjectile"
 	add_child(projectile)
-	projectile.configure(origin, grid.grid_to_world(cell), cell, shot)
+	projectile.configure(origin, grid.path_target_position(cell), cell, shot)
 	projectile.landed.connect(_on_projectile_landed)
 	return true
 
@@ -52,7 +52,7 @@ func _on_projectile_landed(cell: Vector2i, shot: TowerDefinition) -> void:
 	var puddle := LavaPuddleScript.new() as LavaPuddle
 	puddle.name = "LavaPuddle"
 	add_child(puddle)
-	puddle.configure(cell, grid.grid_to_world(cell), shot)
+	puddle.configure(cell, grid.path_target_position(cell), shot)
 	puddles[cell] = puddle
 	_damage_enemies(puddle, shot.damage)
 

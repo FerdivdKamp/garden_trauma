@@ -22,6 +22,8 @@ const GUMBALL_INDEX := 4
 const LAVA_INDEX := 5
 const TOWER_RADIUS := TowerVisual.FOOTPRINT_RADIUS
 
+@export var level_override := ""
+
 @onready var camera: Camera3D = $Camera
 @onready var path: Path3D = $PlacementPath
 @onready var grid: TileGrid = $LevelGrid
@@ -83,7 +85,7 @@ var lava_field: LavaField
 
 func _enter_tree() -> void:
 	# Child _ready calls load the grid and waves. Set their files first.
-	level_id = LevelProgress.selected_level_id
+	level_id = LevelProgress.selected_level_id if level_override.is_empty() else level_override
 	var level := LevelProgress.level_for(level_id)
 	if level.is_empty():
 		level_id = LevelProgress.DEFAULT_LEVEL_ID
@@ -158,7 +160,7 @@ func _process(_delta: float) -> void:
 		preview.set_placement_valid(valid)
 		if not _can_afford_selected():
 			status.text = "Not enough currency for this tower"
-		elif selected_type == GUMBALL_INDEX and lane_options.is_empty() and grid.is_buildable(cell):
+		elif selected_type == GUMBALL_INDEX and lane_options.is_empty() and grid.is_buildable(cell, TOWER_RADIUS):
 			status.text = "No adjacent straight path lane"
 		elif selected_type == GUMBALL_INDEX and valid:
 			var option: Dictionary = lane_options[lane_index]
@@ -275,7 +277,7 @@ func _update_hovered_enemy(screen_position: Vector2) -> void:
 
 func can_place_at(point: Vector3) -> bool:
 	var cell := grid.world_to_grid(point)
-	if not grid.is_buildable(cell):
+	if not grid.is_buildable(cell, TOWER_RADIUS):
 		return false
 	if selected_type == GUMBALL_INDEX and GumballLane.lanes(grid, cell).is_empty():
 		return false
@@ -286,14 +288,8 @@ func can_place_at(point: Vector3) -> bool:
 
 
 func _setup_route() -> void:
-	# PathFollow3D still drives the existing enemies. Its curve now comes from
-	# the level's ordered tile route, so there is one source of path truth.
-	# The Path3D Surface is hidden in this scene: the imported tiles draw the
-	# sand and borders, while the curve alone handles enemy movement.
-	var curve := Curve3D.new()
-	for cell in grid.route:
-		curve.add_point(grid.grid_to_world(cell))
-	path.curve = curve
+	# The map supplies the route. PathFollow3D handles movement in both versions.
+	path.curve = grid.make_route_curve()
 	path.path_width = TileGrid.TILE_SIZE
 
 
@@ -478,7 +474,7 @@ func _select_tower(tower_type: int) -> void:
 
 func _update_lane(cell: Vector2i) -> void:
 	lane_cell = cell
-	if grid.is_buildable(cell):
+	if grid.is_buildable(cell, TOWER_RADIUS):
 		lane_options = GumballLane.lanes(grid, cell)
 	else:
 		lane_options.clear()
@@ -827,7 +823,7 @@ func _save_pause_setting(property: String, value: Variant) -> void:
 
 func _restart_level() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(LevelProgress.BATTLE_SCENE)
+	get_tree().reload_current_scene()
 
 
 func _return_to_menu() -> void:

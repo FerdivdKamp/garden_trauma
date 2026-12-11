@@ -14,7 +14,7 @@ func _ready() -> void:
 		var level: Dictionary = LevelProgress.LEVELS[index]
 		level_picker.add_item(level.title)
 		if level.map == grid.level_file:
-			level_picker.select(index)
+			level_picker.select(level_picker.item_count - 1)
 	level_picker.item_selected.connect(_load_level)
 	route_toggle.toggled.connect(func(enabled: bool) -> void: grid.show_route = enabled)
 	_update_view()

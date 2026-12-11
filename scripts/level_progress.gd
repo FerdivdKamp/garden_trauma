@@ -4,10 +4,9 @@ extends Node
 # also defines progression: finishing one level unlocks the next entry.
 const LEVELS := [
 	{"id": "tower_test", "title": "Tower Test", "map": "res://levels/data/tower_test.json", "waves": "res://levels/waves/tower_test.json", "test": true},
-	{"id": "garden_test_01", "title": "Garden 1", "map": "res://levels/data/garden_test_01.json", "waves": "res://levels/waves/garden_test_01.json"},
-	{"id": "garden_test_02", "title": "Garden 2", "map": "res://levels/data/garden_test_02.json", "waves": "res://levels/waves/garden_test_02.json"},
-	{"id": "garden_test_03", "title": "Garden 3", "map": "res://levels/data/garden_test_03.json", "waves": "res://levels/waves/garden_test_03.json"},
-
+	{"id": "garden_test_01", "title": "Garden 1", "map": "res://levels/data/garden_01_mask.tres", "waves": "res://levels/waves/garden_test_01.json"},
+	{"id": "garden_test_02", "title": "Garden 2", "map": "res://levels/data/garden_02_mask.tres", "waves": "res://levels/waves/garden_test_02.json"},
+	{"id": "garden_test_03", "title": "Garden 3", "map": "res://levels/data/garden_03_mask.tres", "waves": "res://levels/waves/garden_test_03.json"},
 ]
 const DEFAULT_LEVEL_ID := "garden_test_01"
 const BATTLE_SCENE := "res://scenes/tower_placement.tscn"

@@ -29,7 +29,7 @@ func choose_target_cell(tower_position: Vector3) -> Vector2i:
 		var cell := grid.world_to_grid(enemy.global_position)
 		if not grid.is_walkable(cell) or lava_field.is_covered(cell):
 			continue
-		var center := grid.grid_to_world(cell)
+		var center := grid.path_target_position(cell)
 		var distance := Vector2(center.x - tower_position.x, center.z - tower_position.z).length()
 		if TowerRules.can_attack(distance, definition.attack_range, definition.detection_range) and distance < best_distance:
 			best_distance = distance

@@ -112,6 +112,7 @@ func _make_laser_template() -> MeshInstance3D:
 	beam.name = "LaserTemplate"
 	beam.mesh = beam_mesh
 	beam.material_override = _material(Color("ff3535"), true)
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	beam.visible = false
 	add_child(beam)
 	return beam
