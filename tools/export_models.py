@@ -5,16 +5,16 @@ import json
 from pathlib import Path
 import sys
 
-from asset_pipeline import ASSET_NAME, DEFAULT_ROOT, export_asset, export_destination
+from asset_pipeline import DEFAULT_ROOT, export_asset, export_destination
 
 
 MANIFEST = Path(__file__).with_name("model_exports.json")
 
 
-def load_models(path: Path) -> list[dict]:
+def load_models(path: Path, *, root: Path = DEFAULT_ROOT, require_sources: bool = True) -> list[dict]:
     with path.open(encoding="utf-8") as file:
         data = json.load(file)
-    models = data.get("models")
+    models = data.get("models") if isinstance(data, dict) else None
     if not isinstance(models, list):
         raise ValueError("Manifest must contain a models list")
     seen = set()
@@ -41,11 +41,8 @@ def load_models(path: Path) -> list[dict]:
                 raise ValueError(f"Invalid export options for {kind}/{model_id}")
             if any(not isinstance(value, str) or not value for value in item.values()):
                 raise ValueError(f"Export options must be non-empty strings: {kind}/{model_id}")
-            if "output_name" in item and not ASSET_NAME.fullmatch(item["output_name"]):
-                raise ValueError(f"Invalid output name for {kind}/{model_id}")
-            destination = export_destination(DEFAULT_ROOT, DEFAULT_ROOT / source)
-            if item.get("output_name"):
-                destination = destination.with_name(item["output_name"] + ".glb")
+            destination = export_destination(root, root / source, item.get("output_name"),
+                                             require_source=require_sources)
             if destination in destinations:
                 raise ValueError(f"Duplicate output: {destination}")
             destinations.add(destination)

@@ -1,0 +1,3 @@
+[mcp_servers.garden_assets]
+command = 'C:\GameDesign\Godot\test_01\garden_trauma\.godot\asset-mcp-venv\Scripts\python.exe'
+args = ['-B', 'C:\GameDesign\Godot\test_01\garden_trauma\tools\asset_import_mcp.py']
