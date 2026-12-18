@@ -28,9 +28,9 @@ python tools/export_models.py export --kind tower --blender-exe "C:\Program File
 
 The robot and car each contain a Blender Empty named `AimPoint`, imported as a `Node3D`. `placement_enemy.gd` provides its world position to the laser, shell, lightning and homing rocket attacks; its transform follows the model as it moves, rotates, or scales. Sphere and tank placeholders fall back to their visual origin. After editing a point, re-export the model and inspect it in Godot. The batch script does not yet validate the point.
 
-### Inspect and plan imports from Codex
+### Import tower and unit models from Codex
 
-The local asset MCP server reads the same inventory as the batch exporter. It exposes `list_assets`, `get_asset_info`, and `plan_import` over standard input and output. This first version only inspects local files and previews changes. Blender and Godot are required when you run the export and engine checks separately.
+The local asset MCP server reads the same inventory as the batch exporter. Use `list_assets` and `get_asset_info` to discover outputs. Use `plan_import` to preview file changes. These tools run without Blender or Godot.
 
 Install the MCP SDK with Python 3.10 or later. These PowerShell commands create an isolated environment in the ignored `.godot` folder:
 
@@ -45,15 +45,29 @@ Add the following entry to your Codex `config.toml`, using absolute paths to the
 [mcp_servers.garden_assets]
 command = 'C:\GameDesign\Godot\test_01\garden_trauma\.godot\asset-mcp-venv\Scripts\python.exe'
 args = ['-B', 'C:\GameDesign\Godot\test_01\garden_trauma\tools\asset_import_mcp.py']
+
+[mcp_servers.garden_assets.env]
+GARDEN_BLENDER_EXE = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+GARDEN_GODOT_EXE = 'C:\GameDesign\Godot\Godot_v4.8-stable_win64_console.exe'
 ```
+
+Set these executable paths for your checkout, or put `blender` and `godot` on PATH. Use the console executable for Godot on Windows.
 
 Try these prompts in Codex.
 
 - “List the registered tower models and show the laser tower's export collections.”
 - “Plan a reimport of the `laser_tower_mk2` output for the `laser_tower` tower. Which files would be replaced?”
 - “Inspect the `windup_robot` unit and preview all its registered exports.”
+- “Use $import-tower-asset to reimport just the `laser_tower_mk2` output of `laser_tower` and verify the upgrade in Godot.”
+- “Use $import-unit-asset to reimport `windup_robot` and verify its generated model in Godot.”
 
 Omit `output_name` to plan all exports for an asset. Plans report each GLB and material manifest as `create` or `replace`. Candidate and placeholder entries remain visible in the inventory and are blocked in plans. A `planned` status confirms the file checks. Blender content, material behavior, and scene references still need validation.
+
+1. Run `validate_asset` with the same kind, gameplay ID, and output name. It checks the selected Blender collection and reports warnings separately from export errors.
+2. Run `import_tower` or `import_unit` in `create` mode for new destinations or `reimport` mode to update existing outputs. To add a new model, first register its reviewed source and collections as active in `tools/model_exports.json`. Wire a new visual into the appropriate scene and gameplay definition as a separate project edit. If the visual needs procedural material translation, select `tools/godot_material_post_import.gd` as its import script in Godot.
+3. Run `verify_import` with the same selection. It runs the headless editor import, loads the resulting Godot scenes, and runs the project's headless material and gameplay checks.
+
+The server stages the full export selection in `.godot` and asks Godot to load each GLB before replacing generated files. It retains existing Godot import settings and writes the material sidecar before publishing its GLB. The server serializes exports and verification. Run the independent CLI separately from MCP import and verification. If the server exits unexpectedly while holding the lock, stop any remaining import processes before removing the empty `.godot/garden-assets.lock` directory.
 
 Run the tool contract tests from the project root:
 

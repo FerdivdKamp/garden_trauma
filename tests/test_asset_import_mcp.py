@@ -4,6 +4,7 @@ import importlib.util
 import os
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest import mock
 
@@ -82,6 +83,62 @@ class AssetImportTests(unittest.TestCase):
         self.assertEqual(info["status"], "error")
         self.assertIn("Unsafe project path", info["errors"][0])
 
+    def test_create_conflict_and_failed_staging_leave_existing_files_intact(self):
+        with TemporaryDirectory(dir=ROOT) as directory:
+            fixture = Path(directory).resolve()
+            model_path = fixture / "art/blender/units/robot.blend"
+            model_path.parent.mkdir(parents=True)
+            model_path.write_bytes(b"fixture source")
+            check_script = fixture / "tools/check_asset_models.gd"
+            check_script.parent.mkdir()
+            check_script.write_bytes(b"fixture script")
+            output = fixture / "assets/models/units/robot.glb"
+            output.parent.mkdir(parents=True)
+            output.write_bytes(b"existing GLB")
+            model = {"kind": "unit", "id": "windup_robot", "source": "art/blender/units/robot.blend",
+                     "status": "active", "exports": [{}]}
+            with (mock.patch.object(asset_server, "DEFAULT_ROOT", fixture),
+                  mock.patch.object(asset_server, "read_inventory", return_value=[model]),
+                  mock.patch.object(asset_server, "blender_executable", return_value="blender"),
+                  mock.patch.object(asset_server, "godot_executable", return_value="godot"),
+                  mock.patch.object(asset_server, "export_asset", side_effect=RuntimeError("Bad export")) as export):
+                create = asset_server.import_unit("windup_robot", "create")
+                export.assert_not_called()
+                reimport = asset_server.import_unit("windup_robot", "reimport")
+                export.assert_called_once()
+            self.assertEqual(create["status"], "blocked")
+            self.assertIn("unused output paths", create["errors"][0])
+            self.assertEqual(reimport["errors"], ["Bad export"])
+            self.assertEqual(reimport["changed_paths"], [])
+            self.assertEqual(output.read_bytes(), b"existing GLB")
+
+    def test_publish_restores_first_file_if_second_replacement_fails(self):
+        with TemporaryDirectory(dir=ROOT) as directory:
+            fixture = Path(directory).resolve()
+            output = fixture / "assets/models/units"
+            output.mkdir(parents=True)
+            stage = fixture / "stage"
+            stage.mkdir()
+            changes = []
+            for name in ("robot.glb", "robot.materials.json"):
+                (output / name).write_bytes(b"existing")
+                (stage / name).write_bytes(b"new")
+                changes.append({"path": (output / name).relative_to(fixture).as_posix(), "action": "replace"})
+            result = {"file_changes": changes, "asset": {"kind": "unit"}, "changed_paths": [], "errors": []}
+            replace = Path.replace
+
+            def reject_glb(path, destination):
+                if path == stage / "robot.glb":
+                    raise PermissionError("locked GLB")
+                return replace(path, destination)
+
+            with (mock.patch.object(asset_server, "DEFAULT_ROOT", fixture),
+                  mock.patch.object(Path, "replace", reject_glb), self.assertRaises(PermissionError)):
+                asset_server.publish_files(result, stage)
+            self.assertEqual(result["changed_paths"], [])
+            self.assertEqual((output / "robot.materials.json").read_bytes(), b"existing")
+            self.assertEqual((output / "robot.glb").read_bytes(), b"existing")
+
 
 @unittest.skipUnless(importlib.util.find_spec("mcp"), "Install asset_import_mcp_requirements.txt for stdio tests")
 class AssetImportStdioTests(unittest.IsolatedAsyncioTestCase):
@@ -96,8 +153,9 @@ class AssetImportStdioTests(unittest.IsolatedAsyncioTestCase):
         )
         async with Client(params, mode="legacy") as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-            self.assertEqual(set(tools), {"list_assets", "get_asset_info", "plan_import"})
-            self.assertTrue(all(tool.annotations.read_only_hint for tool in tools.values()))
+            read_only = {"list_assets", "get_asset_info", "plan_import", "validate_asset"}
+            self.assertEqual(set(tools), read_only | {"import_tower", "import_unit", "verify_import"})
+            self.assertEqual({name for name, tool in tools.items() if tool.annotations.read_only_hint}, read_only)
             self.assertEqual(tools["plan_import"].input_schema["properties"]["kind"]["enum"], ["tower", "unit"])
             result = await client.call_tool(
                 "plan_import", {"kind": "tower", "asset_id": "laser_tower", "output_name": "laser_tower_mk2"},
