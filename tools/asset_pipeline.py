@@ -69,7 +69,7 @@ def blender_executable(value: str | None) -> str:
 
 def run_blender(source: Path, executable: str, *script_args: str) -> tuple[int, str]:
     result = subprocess.run(
-        [executable, "--background", str(source.resolve()), "--python-exit-code", "1",
+        [executable, "--background", "--disable-autoexec", str(source.resolve()), "--python-exit-code", "1",
          "--python", str(EXPORT_SCRIPT), "--", *script_args],
         capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
     )
@@ -87,8 +87,11 @@ def validate_asset(root: Path, source: Path, blender_exe: str | None = None) -> 
 
 
 def export_asset(root: Path, source: Path, blender_exe: str | None = None,
-                 collection: str | None = None, output_name: str | None = None) -> tuple[Path, str]:
+                 collection: str | None = None, output_name: str | None = None,
+                 *, staging_dir: Path | None = None) -> tuple[Path, str]:
     destination = export_destination(root, source, output_name)
+    if staging_dir is not None:
+        destination = staging_dir / destination.name
     manifest_destination = destination.with_suffix(".materials.json")
     executable = blender_executable(blender_exe)
     destination.parent.mkdir(parents=True, exist_ok=True)

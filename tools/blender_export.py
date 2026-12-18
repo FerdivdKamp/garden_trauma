@@ -227,6 +227,10 @@ def main() -> None:
     if len(arguments) >= 2 and arguments[-2] == "--collection":
         collection_name = arguments[-1]
         arguments = arguments[:-2]
+    asset_kind = None
+    if len(arguments) == 3 and arguments[0] == "validate" and arguments[1] == "--asset-kind":
+        asset_kind = arguments[2]
+        arguments = arguments[:1]
     if arguments == ["validate"]:
         mode = "validate"
     elif len(arguments) == 3 and arguments[0] == "export":
@@ -237,6 +241,12 @@ def main() -> None:
     objects = selected_objects(collection_name)
     if not validate(objects):
         raise ValueError("Asset validation failed")
+    if asset_kind:
+        units = bpy.context.scene.unit_settings
+        if units.system != "NONE" and abs(units.scale_length - 1.0) > TOLERANCE:
+            print(f"[WARN] Scene unit scale is {units.scale_length}; the project expects 1 Blender unit per meter")
+        if asset_kind == "unit" and not any(obj.type == "EMPTY" and obj.name == "AimPoint" for obj in objects):
+            print("[WARN] No AimPoint Empty in this unit export; check the aiming origin in Godot")
     manifest = material_manifest(objects)
     if mode == "validate":
         return
