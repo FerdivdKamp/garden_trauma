@@ -40,9 +40,10 @@ def create_folders(root: Path, blender: bool, godot: bool) -> list[Path]:
     return folders
 
 
-def export_destination(root: Path, source: Path) -> Path:
+def export_destination(root: Path, source: Path, output_name: str | None = None,
+                       *, require_source: bool = True) -> Path:
     source = source.expanduser().resolve()
-    if not source.is_file() or source.suffix.lower() != ".blend":
+    if source.suffix.lower() != ".blend" or (require_source and not source.is_file()):
         raise ValueError(f"Choose an existing .blend file: {source}")
     try:
         relative = source.relative_to(root / "art" / "blender")
@@ -52,7 +53,9 @@ def export_destination(root: Path, source: Path) -> Path:
         raise ValueError("Source must be inside art/blender/<category>/")
     if not ASSET_NAME.fullmatch(source.stem):
         raise ValueError("Asset filename must use lowercase snake_case and start with a letter")
-    return root / "assets" / "models" / relative.parent / (source.stem + ".glb")
+    if output_name and not ASSET_NAME.fullmatch(output_name):
+        raise ValueError("Output name must use lowercase snake_case and start with a letter")
+    return root / "assets" / "models" / relative.parent / ((output_name or source.stem) + ".glb")
 
 
 def blender_executable(value: str | None) -> str:
@@ -85,11 +88,7 @@ def validate_asset(root: Path, source: Path, blender_exe: str | None = None) -> 
 
 def export_asset(root: Path, source: Path, blender_exe: str | None = None,
                  collection: str | None = None, output_name: str | None = None) -> tuple[Path, str]:
-    destination = export_destination(root, source)
-    if output_name:
-        if not ASSET_NAME.fullmatch(output_name):
-            raise ValueError("Output name must use lowercase snake_case and start with a letter")
-        destination = destination.with_name(output_name + ".glb")
+    destination = export_destination(root, source, output_name)
     manifest_destination = destination.with_suffix(".materials.json")
     executable = blender_executable(blender_exe)
     destination.parent.mkdir(parents=True, exist_ok=True)
