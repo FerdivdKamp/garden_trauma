@@ -37,10 +37,15 @@
     {
       "kind": "tower",
       "id": "lightning_tower",
-      "status": "placeholder",
-      "source": null,
-      "note": "Godot procedural visual; no known Blender source.",
-      "exports": []
+      "status": "active",
+      "source": "art/blender/towers/lightning_tower.blend",
+      "note": "Uses the authored muzzle empty and glass dome.",
+      "exports": [
+        {
+          "collection": "Collection",
+          "output_name": "lightning_tower"
+        }
+      ]
     },
     {
       "kind": "tower",

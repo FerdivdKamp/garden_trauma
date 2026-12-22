@@ -117,11 +117,36 @@ func _run() -> void:
 	demo._select_tower(2)
 	demo.place_tower(Vector3(-8.0, 0.0, -2.5))
 	var lightning_attack := demo.placed_towers.get_child(1).get_node("Attack") as PlacementTowerAttack
-	fresh_blue.movement_speed = 0.0
-	fresh_blue.progress = 6.0
-	lightning_attack.definition.turn_speed = 360.0
+	var lightning_tower := lightning_attack.get_parent() as Node3D
+	var second := demo.spawn_enemy(1) as PlacementEnemy
+	var third := demo.spawn_enemy(1) as PlacementEnemy
+	var fourth := demo.spawn_enemy(1) as PlacementEnemy
+	var distant := demo.spawn_enemy(1) as PlacementEnemy
+	fresh_blue.global_position = lightning_tower.global_position + Vector3(5.5, 0, 0)
+	second.global_position = lightning_tower.global_position + Vector3(7.5, 0, 0)
+	third.global_position = lightning_tower.global_position + Vector3(10, 0, 0)
+	fourth.global_position = lightning_tower.global_position + Vector3(12.5, 0, 0)
+	distant.global_position = lightning_tower.global_position + Vector3(5.5, 0, 4)
+	second.definition = DefinitionLoader.load_unit("res://data/units/blue_sphere.json")
+	second.definition.armor["electric"] = 0.5
 	lightning_attack._process(1.2)
-	_check(fresh_blue.health < 75.0 and demo.shot_effects.lightning_pool[0].active, "Placed lightning tower damages and draws a bolt")
+	_check(is_equal_approx(fresh_blue.health, 75.0 - 12.0), "Lightning deals full damage to the first target once")
+	_check(is_equal_approx(second.health, 75.0 - 12.0 * 0.7 * 0.5), "Electric armor applies to chain damage")
+	_check(is_equal_approx(third.health, 75.0 - 12.0 * 0.7 * 0.7), "Second jump falls off again and can reach beyond tower range")
+	_check(fourth.health == 75.0 and distant.health == 75.0, "Jump count and distance limit the chain")
+	var bolts: Array = demo.shot_effects.lightning_pool
+	_check(bolts[0].active and bolts[1].active and bolts[2].active and not bolts[3].active, "Draws one bolt for each hit")
+	_check(bolts[0].bolt_mesh.get_surface_count() == 2 and bolts[2].bolt_mesh.get_surface_count() == 2, "Primary and chain bolts both draw a halo")
+	_check(bolts[0].impact_light.visible and not bolts[1].impact_light.visible and not bolts[2].impact_light.visible, "One impact flash lights the primary hit")
+	var initial_energy: float = bolts[0].impact_light.light_energy
+	bolts[0]._process(0.06)
+	_check(bolts[0].impact_light.light_energy < initial_energy, "Impact light fades during the strike")
+	bolts[0]._process(bolts[0].lifetime)
+	_check(not bolts[0].impact_light.visible, "Impact light switches off when the pooled bolt finishes")
+	_check(bolts[1].start_point.is_equal_approx(fresh_blue.get_aim_position()), "Chain starts from the previous unit")
+	second.global_position += Vector3.RIGHT * 0.2
+	bolts[1]._process(bolts[1].refresh_interval)
+	_check(bolts[1].target_point.is_equal_approx(second.get_aim_position()), "Bolt follows the unit during its flash")
 	if failures == 0:
 		print("Placement combat tests passed")
 	quit(1 if failures > 0 else 0)

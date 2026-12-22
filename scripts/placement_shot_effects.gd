@@ -1,6 +1,6 @@
 extends Node3D
 
-const LIGHTNING_SCENE: PackedScene = preload("res://scenes/lightning_effect.tscn")
+const LIGHTNING_SCENE: PackedScene = preload("res://scenes/lightning_strike.tscn")
 const WATER_ROCKET_SCENE: PackedScene = preload("res://scenes/water_rocket_projectile.tscn")
 const WaterRocketProjectile = preload("res://scripts/water_rocket_projectile.gd")
 const LightningEffect = preload("res://scripts/lightning_effect.gd")
@@ -35,8 +35,7 @@ func _ready() -> void:
 		lightning_pool.append(bolt)
 
 
-func fire_lightning(start: Vector3, target: Vector3) -> void:
-	# Each call is one visual hop. A chain attack can call this for every link.
+func fire_lightning(start: Vector3, target: Vector3, start_aim := Callable(), target_aim := Callable(), flash := true) -> void:
 	var index := next_lightning
 	for offset in lightning_pool.size():
 		var candidate := (next_lightning + offset) % lightning_pool.size()
@@ -45,7 +44,7 @@ func fire_lightning(start: Vector3, target: Vector3) -> void:
 			break
 	var bolt := lightning_pool[index]
 	next_lightning = (index + 1) % lightning_pool.size()
-	bolt.strike(start, target)
+	bolt.strike(start, target, start_aim, target_aim, flash)
 
 
 func fire_laser(start: Vector3, hit: Vector3) -> void:

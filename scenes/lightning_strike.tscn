@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/lightning_effect.tscn" id="1_effect"]
+[ext_resource type="Shader" path="res://shaders/lightning_halo.gdshader" id="2_halo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_halo"]
+shader = ExtResource("2_halo")
+
+[node name="LightningStrike" instance=ExtResource("1_effect")]
+halo_width = 0.88
+halo_material = SubResource("ShaderMaterial_halo")
+
+[node name="ImpactLight" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(0.24, 0.72, 1, 1)
+light_energy = 5.0
+omni_range = 3.2
+omni_attenuation = 1.35
