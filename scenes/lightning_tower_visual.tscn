@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lightning_tower_visual.gd" id="1_visual"]
+[ext_resource type="PackedScene" path="res://assets/models/towers/lightning_tower.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://scenes/lightning_effect.tscn" id="3_arc"]
+[ext_resource type="PackedScene" path="res://scenes/lightning_dome_arc.tscn" id="4_dome_arc"]
+
+[node name="LightningTowerVisual" type="Node3D"]
+script = ExtResource("1_visual")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+scale = Vector3(0.8, 0.8, 0.8)
+
+[node name="Arcs" type="Node3D" parent="."]
+visible = false
+
+[node name="Idle" type="Node3D" parent="Arcs"]
+
+[node name="Arc1" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Arc2" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Arc3" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Arc4" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Arc5" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Arc6" parent="Arcs/Idle" instance=ExtResource("4_dome_arc")]
+
+[node name="Discharge" parent="Arcs" instance=ExtResource("3_arc")]
+segment_count = 6
+width = 0.11
+jitter = 0.1
+core_emission = 1.8

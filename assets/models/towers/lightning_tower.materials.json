@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "asset": "lightning_tower",
+  "materials": [
+    {
+      "name": "centre_ball",
+      "classification": "directly_exportable",
+      "type": "basic_principled",
+      "principled": {
+        "base_color": [
+          0.02075844630599022,
+          0.02078831195831299,
+          0.020270805805921555,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5,
+        "alpha": 1.0
+      }
+    },
+    {
+      "name": "glassDome",
+      "classification": "directly_exportable",
+      "type": "basic_principled",
+      "principled": {
+        "base_color": [
+          0.37006741762161255,
+          0.7783053517341614,
+          0.8000156879425049,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5,
+        "alpha": 0.10000000149011612
+      }
+    },
+    {
+      "name": "glow_centre_ball",
+      "classification": "directly_exportable",
+      "type": "basic_principled",
+      "principled": {
+        "base_color": [
+          0.39495745301246643,
+          0.06001468375325203,
+          0.06730858981609344,
+          1.0
+        ],
+        "metallic": 0.0,
+        "roughness": 0.5,
+        "alpha": 1.0
+      }
+    }
+  ]
+}

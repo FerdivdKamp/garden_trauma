@@ -6,7 +6,9 @@ const RangeVisual = preload("res://scripts/tower_range_visual.gd")
 const WATER_ROCKET_SCENE: PackedScene = preload("res://scenes/water_rocket_visual.tscn")
 const GUMBALL_SCENE: PackedScene = preload("res://scenes/gumball_visual.tscn")
 const LAVA_LAMP_SCENE: PackedScene = preload("res://scenes/lava_lamp_visual.tscn")
+const LIGHTNING_TOWER_SCENE: PackedScene = preload("res://scenes/lightning_tower_visual.tscn")
 const WaterRocketVisual = preload("res://scripts/water_rocket_visual.gd")
+const LightningTowerVisual = preload("res://scripts/lightning_tower_visual.gd")
 const LASER_MODELS: Array[PackedScene] = [
 	preload("res://assets/models/towers/laser_tower.glb"),
 	preload("res://assets/models/towers/laser_tower_mk2.glb"),
@@ -31,6 +33,7 @@ var laser_upgrade_level := 0
 var water_model: WaterRocketVisual
 var gumball_model: Node3D
 var lava_model: LavaLampVisual
+var lightning_model: LightningTowerVisual
 @onready var range_visual: RangeVisual = $RangeVisual
 @onready var fire_audio: AudioStreamPlayer3D = $FireAudio
 
@@ -40,9 +43,10 @@ var is_preview := false
 
 func _ready() -> void:
 	_bind_laser_pivots()
-	if tower_type != 0 and tower_type != 3 and tower_type != 4 and tower_type != 5:
+	if tower_type == 1:
 		_build_base()
 	_build_turret()
+	_ensure_lightning_model()
 	_ensure_water_model()
 	_ensure_gumball_model()
 	_ensure_lava_model()
@@ -55,13 +59,13 @@ func set_tower_type(value: int) -> void:
 	if is_node_ready():
 		laser_model.visible = tower_type == 0
 		var base := get_node_or_null("Base")
-		if tower_type == 0 and base != null:
-			base.queue_free()
-		elif tower_type != 0 and tower_type != 3 and tower_type != 4 and tower_type != 5 and base == null:
+		if tower_type == 1 and base == null:
 			_build_base()
-		elif tower_type in [3, 4, 5] and base != null:
+		elif tower_type != 1 and base != null:
+			remove_child(base)
 			base.queue_free()
 		_build_turret()
+		_ensure_lightning_model()
 		_ensure_water_model()
 		_ensure_gumball_model()
 		_ensure_lava_model()
@@ -108,6 +112,19 @@ func pump_and_launch(launch: Callable) -> void:
 func play_lava_fire() -> void:
 	lava_model.fire()
 	play_fire_sound()
+
+
+func _ensure_lightning_model() -> void:
+	if tower_type != 2:
+		if lightning_model != null:
+			lightning_model.hide()
+			lightning_model.set_arcs_enabled(false)
+		return
+	if lightning_model == null:
+		lightning_model = LIGHTNING_TOWER_SCENE.instantiate() as LightningTowerVisual
+		add_child(lightning_model)
+	lightning_model.show()
+	_update_materials(true)
 
 
 func _ensure_water_model() -> void:
@@ -185,14 +202,7 @@ func _build_turret() -> void:
 	for child in turret_pivot.get_children():
 		turret_pivot.remove_child(child)
 		child.queue_free()
-	if tower_type == 0:
-		_update_materials(true)
-		return
-	if tower_type == 3 or tower_type == 4 or tower_type == 5:
-		_update_materials(true)
-		return
-	if tower_type == 2:
-		_build_lightning_head()
+	if tower_type != 1:
 		_update_materials(true)
 		return
 	var cap_mesh := CylinderMesh.new()
@@ -203,12 +213,11 @@ func _build_turret() -> void:
 	cap.position.y = 0.14
 	turret_pivot.add_child(cap)
 
-	var offsets := [0.0] if tower_type == 0 else [-0.29, 0.29]
-	for offset in offsets:
+	for offset in [-0.29, 0.29]:
 		var barrel_mesh := BoxMesh.new()
 		barrel_mesh.size = Vector3(0.22, 0.22, 1.45)
 		var barrel := _mesh_instance(barrel_mesh, Color("e5c46b"))
-		barrel.name = "Barrel" if tower_type == 0 else ("LeftBarrel" if offset < 0.0 else "RightBarrel")
+		barrel.name = "LeftBarrel" if offset < 0.0 else "RightBarrel"
 		barrel.position = Vector3(offset, 0.17, -0.85)
 		turret_pivot.add_child(barrel)
 		# The marker is in barrel-local space, at its front face. It follows turret rotation.
@@ -217,28 +226,6 @@ func _build_turret() -> void:
 		muzzle.position.z = -0.725
 		barrel.add_child(muzzle)
 	_update_materials(true)
-
-
-func _build_lightning_head() -> void:
-	var column_mesh := CylinderMesh.new()
-	column_mesh.top_radius = 0.21
-	column_mesh.bottom_radius = 0.32
-	column_mesh.height = 1.3
-	var column := _mesh_instance(column_mesh, Color("627890"))
-	column.name = "Column"
-	column.position.y = 0.55
-	turret_pivot.add_child(column)
-	var orb_mesh := SphereMesh.new()
-	orb_mesh.radius = 0.38
-	orb_mesh.height = 0.76
-	var orb := _mesh_instance(orb_mesh, Color("8beaff"))
-	orb.name = "Orb"
-	orb.position.y = 1.32
-	turret_pivot.add_child(orb)
-	var origin := Marker3D.new()
-	origin.name = "LightningOrigin"
-	origin.position.y = 0.38
-	orb.add_child(origin)
 
 
 func get_muzzle_position(barrel_index: int = 0) -> Vector3:
@@ -251,8 +238,8 @@ func get_muzzle_position(barrel_index: int = 0) -> Vector3:
 	if tower_type == 5:
 		return lava_model.muzzle.global_position
 	if tower_type == 2:
-		return (turret_pivot.get_node("Orb/LightningOrigin") as Marker3D).global_position
-	var barrel_name := "Barrel" if tower_type == 0 else ("LeftBarrel" if barrel_index == 0 else "RightBarrel")
+		return lightning_model.muzzle.global_position
+	var barrel_name := "LeftBarrel" if barrel_index == 0 else "RightBarrel"
 	var muzzle := turret_pivot.get_node("%s/Muzzle" % barrel_name) as Marker3D
 	return muzzle.global_position
 
@@ -310,7 +297,13 @@ func _update_materials(valid: bool) -> void:
 		mesh_part.material_override = material
 	# Keep the GLB's own materials. Geometry transparency and an overlay make
 	# previews readable without replacing each imported material slot.
-	for mesh_part in laser_model.find_children("*", "MeshInstance3D", true, false):
+	var imported_parts := laser_model.find_children("*", "MeshInstance3D", true, false)
+	if water_model != null:
+		imported_parts.append_array(water_model.find_children("*", "MeshInstance3D", true, false))
+	if lightning_model != null:
+		lightning_model.set_arcs_enabled(tower_type == 2 and not is_preview)
+		imported_parts.append_array(lightning_model.model.find_children("*", "MeshInstance3D", true, false))
+	for mesh_part in imported_parts:
 		mesh_part.transparency = 0.5 if is_preview else 0.0
 		if is_preview and not valid:
 			var warning := StandardMaterial3D.new()
@@ -319,16 +312,6 @@ func _update_materials(valid: bool) -> void:
 			mesh_part.material_overlay = warning
 		else:
 			mesh_part.material_overlay = null
-	if water_model != null:
-		for mesh_part in water_model.find_children("*", "MeshInstance3D", true, false):
-			mesh_part.transparency = 0.5 if is_preview else 0.0
-			if is_preview and not valid:
-				var warning := StandardMaterial3D.new()
-				warning.albedo_color = Color(1.0, 0.15, 0.15, 0.7)
-				warning.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				mesh_part.material_overlay = warning
-			else:
-				mesh_part.material_overlay = null
 	if gumball_model != null:
 		gumball_model.set_preview(valid, is_preview)
 	if lava_model != null:

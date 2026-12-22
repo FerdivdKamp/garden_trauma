@@ -63,12 +63,28 @@ func _run() -> void:
 	_check(is_equal_approx(absf(angle_difference(pivot.rotation.y, target_yaw)), PI), "Reset aims away from pawn")
 	demo.call("_on_tower_selected", 2)
 	await process_frame
-	_check(pivot.get_child_count() == 2 and demo.definition.id == "lightning_tower", "Lightning tower is selectable in demo")
+	_check(demo.tower_visual.lightning_model.visible and demo.definition.id == "lightning_tower", "Imported lightning tower is selectable in demo")
+	var lightning_model = demo.tower_visual.lightning_model
+	var arcs_in_range := true
+	for frame in 60:
+		var delta := 0.35 if frame == 30 else 0.016
+		lightning_model._process(delta)
+		for arc in lightning_model.idle_arcs:
+			if arc.active:
+				arc._process(delta)
+		var count: int = lightning_model.idle_arcs.filter(func(arc): return arc.active).size()
+		arcs_in_range = arcs_in_range and count >= 3 and count <= 6
+	_check(arcs_in_range, "Three to six idle bolts stay active as they flicker")
+	lightning_model.idle_arc_count = 6
+	lightning_model._refresh_idle_arcs(0.0)
 	demo._on_field_changed(360.0, "turn_speed", demo.fields["turn_speed"]["number"])
 	demo._on_field_changed(4.0, "pawn_distance", demo.fields["pawn_distance"]["number"])
 	var health_before: float = demo.pawn_health
 	demo._process(1.2)
 	_check(demo.pawn_health < health_before and demo.lightning_effect.active, "Demo lightning attack damages and draws a bolt")
+	_check(demo.lightning_effect.impact_light.visible and demo.lightning_effect.bolt_mesh.get_surface_count() == 2, "Demo bolt lights the pawn and draws a halo")
+	var idle_count: int = lightning_model.idle_arcs.filter(func(arc): return arc.active).size()
+	_check(lightning_model.discharge.active and idle_count == 5, "The firing flash shares the six-arc limit")
 
 	demo.set_process(false)
 	demo.call("_on_tower_selected", 3)

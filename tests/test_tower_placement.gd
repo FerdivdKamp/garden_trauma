@@ -68,7 +68,10 @@ func _run() -> void:
 	demo.place_tower(Vector3(0, 0, 8))
 	var lightning_tower := demo.placed_towers.get_child(2) as Node3D
 	_check(demo.tower_buttons.size() == 6 and lightning_tower.tower_type == 2, "Lightning tower is selectable and placeable")
-	_check(lightning_tower.get_node("TurretPivot/Orb/LightningOrigin") != null, "Lightning orb has a strike origin")
+	var lightning_model = lightning_tower.lightning_model
+	var glass := lightning_model.dome.get_active_material(0) as BaseMaterial3D
+	_check(glass.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED and glass.albedo_color.a < 1.0, "Imported glass dome is transparent")
+	_check(lightning_tower.get_muzzle_position().is_equal_approx(lightning_model.muzzle.global_position), "Lightning uses the imported muzzle")
 
 	if failures == 0:
 		print("Tower placement tests passed")

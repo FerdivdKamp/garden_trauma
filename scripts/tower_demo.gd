@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 	if tower_type == 3:
 		desired_yaw += tower_visual.water_model.PLATE_YAW_OFFSET
 	var pitch_aimed := true
-	if TowerRules.can_detect(pawn_distance, detection_radius) and pawn_health > 0.0:
+	if tower_type != 2 and TowerRules.can_detect(pawn_distance, detection_radius) and pawn_health > 0.0:
 		turret_pivot.rotation.y = TowerRules.step_yaw(
 			turret_pivot.rotation.y, desired_yaw, deg_to_rad(turn_speed), delta
 		)
@@ -59,7 +59,7 @@ func _process(delta: float) -> void:
 			pitch_aimed = tower_visual.water_model.aim_pitch(pawn_distance, attack_radius, turn_speed, delta)
 
 	shot_clock += delta
-	var aimed := pitch_aimed and absf(angle_difference(turret_pivot.rotation.y, desired_yaw)) < deg_to_rad(5.0)
+	var aimed := tower_type == 2 or (pitch_aimed and absf(angle_difference(turret_pivot.rotation.y, desired_yaw)) < deg_to_rad(5.0))
 	if shot_clock >= definition.cooldown and aimed and pawn_health > 0.0 and \
 			TowerRules.can_attack(pawn_distance, attack_radius, detection_radius):
 		shot_clock = 0.0
@@ -69,7 +69,9 @@ func _process(delta: float) -> void:
 			tower_visual.pump_and_launch(_launch_demo_rocket.bind(definition.copy()))
 		else:
 			if tower_type == 2:
-				lightning_effect.strike(tower_visual.get_muzzle_position(), pawn_visual.global_position)
+				var hit := pawn_visual.global_position
+				var exit_point := tower_visual.lightning_model.discharge_toward(hit)
+				lightning_effect.strike(exit_point, hit, Callable(), pawn_visual.get_global_position)
 			_damage_pawn(definition.damage)
 	_update_status()
 
@@ -145,7 +147,7 @@ func _build_ui() -> void:
 	title.text = "TOWER PLAYGROUND"
 	column.add_child(title)
 	var help := Label.new()
-	help.text = "Yellow area: detection   •   Green area: attack\nThe tower fires when aimed and its cooldown has elapsed."
+	help.text = "Yellow area: detection   •   Green area: attack"
 	column.add_child(help)
 
 	tower_selector = OptionButton.new()
@@ -161,7 +163,7 @@ func _build_ui() -> void:
 	_add_field(column, "turn_speed", "Turn speed (°/s)", 0.0, 360.0, 1.0, turn_speed)
 	_add_field(column, "damage", "Damage / shot", 0.0, 100.0, 1.0, damage)
 	_add_field(column, "fire_rate", "Fire rate (shots/s)", 0.1, 10.0, 0.1, fire_rate)
-	_add_button(column, "Reset barrel away from pawn", _reset_aim)
+	_add_button(column, "Reset aim and cooldown", _reset_aim)
 	_add_button(column, "Save tower definition", _save_tower)
 
 	var pawn_title := Label.new()
@@ -244,6 +246,8 @@ func _set_field_without_signal(key: String, value: float) -> void:
 
 func _refresh_visuals() -> void:
 	pawn.position = Vector3(pawn_distance, 0.0, 0.0)
+	fields["turn_speed"]["slider"].editable = tower_type != 2
+	fields["turn_speed"]["number"].editable = tower_type != 2
 	$Tower.set_ranges(attack_radius, detection_radius)
 	$Tower.set_ranges_visible(true)
 	_update_pawn_color()
@@ -270,11 +274,13 @@ func _update_status() -> void:
 
 
 func _reset_aim() -> void:
+	shot_clock = 0.0
+	if tower_type == 2:
+		return
 	var direction := pawn.global_position - turret_pivot.global_position
 	turret_pivot.rotation.y = TowerRules.target_yaw(direction) + PI
 	if tower_type == 3:
 		turret_pivot.rotation.y += tower_visual.water_model.PLATE_YAW_OFFSET
-	shot_clock = 0.0
 
 
 func _on_tower_selected(index: int) -> void:

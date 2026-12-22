@@ -19,13 +19,15 @@ func _run() -> void:
 	effect.lifetime = 0.15
 	root.add_child(effect)
 	await process_frame
-	_check(effect.bolt_mesh != null and effect.bolt_material.emission_enabled, "Effect preloads emissive geometry")
+	_check(effect.bolt_mesh != null and effect.bolt_material.get_shader_parameter("core_emission") > 0.0, "Effect preloads emissive geometry")
 	var start := Vector3(0.0, 1.0, 0.0)
 	var target := Vector3(4.0, 1.0, 0.0)
 	effect.strike(start, target)
 	_check(effect.active and effect.visible, "Strike shows the bolt")
 	var vertices: PackedVector3Array = effect.bolt_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = effect.bolt_mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 	_check(vertices.size() == 5 * 12, "Configurable segment count creates crossed ribbons")
+	_check(uvs.size() == vertices.size() and uvs[0].x == 0.0 and uvs[2].x == 1.0, "Ribbon UVs span the colored edges and bright center")
 	_check(vertices[0].distance_to(start) < effect.width, "Bolt starts at requested point")
 	var closest_end := INF
 	for index in range(vertices.size() - 12, vertices.size()):
