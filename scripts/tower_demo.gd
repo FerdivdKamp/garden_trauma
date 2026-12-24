@@ -60,8 +60,12 @@ func _process(delta: float) -> void:
 
 	shot_clock += delta
 	var aimed := tower_type == 2 or (pitch_aimed and absf(angle_difference(turret_pivot.rotation.y, desired_yaw)) < deg_to_rad(5.0))
-	if shot_clock >= definition.cooldown and aimed and pawn_health > 0.0 and \
-			TowerRules.can_attack(pawn_distance, attack_radius, detection_radius):
+	var can_attack := pawn_health > 0.0 and TowerRules.can_attack(pawn_distance, attack_radius, detection_radius)
+	if tower_type == 2:
+		if not can_attack:
+			shot_clock = 0.0
+		tower_visual.lightning_model.set_charge_progress(shot_clock / definition.cooldown)
+	if shot_clock >= definition.cooldown and aimed and can_attack:
 		shot_clock = 0.0
 		if tower_type == 3:
 			# The demo pawn is not a combat enemy, so animate the real rocket

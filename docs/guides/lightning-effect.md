@@ -2,7 +2,7 @@
 
 Run `scenes/tower_demo.tscn`, select **Lightning tower**, and move the pawn within attack range to see a discharge. To see the chain, run **Tower Test**, place a Lightning Tower near the path, and send several ground units past it together.
 
-`scenes/lightning_tower_visual.tscn` wraps the exported Blender model. Its script uses the authored `muzzle` marker and the `glass_dome` mesh bounds to keep three to six arcs flickering against different points on the glass. During a shot, a stronger arc connects the muzzle to the point on the glass facing the first target and counts toward the six-arc limit. The outgoing bolt starts at that same point.
+`scenes/lightning_tower_visual.tscn` wraps the exported Blender model. Its script uses the authored `muzzle` marker and the `glass_dome` mesh bounds to keep three arcs flickering against different points on the glass. With a target in range, the cooldown fills and the arc count rises from three to six. During a shot, a stronger arc connects the muzzle to the point on the glass facing the first target and counts toward the six-arc limit. The outgoing bolt starts at that same point.
 
 The tower can strike in any direction. The initial target uses the tower's normal attack and detection ranges. Lightning then jumps to the nearest eligible, previously unhit unit within 3 m of the last hit, up to two jumps. Each jump carries 70% of the previous link's base damage, with electric armor and tag modifiers applied per unit.
 

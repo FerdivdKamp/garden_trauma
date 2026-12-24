@@ -47,11 +47,19 @@ func _process(delta: float) -> void:
 	var target := _choose_target(tower)
 	shot_clock += delta
 	if target == null:
+		if tower.tower_type == 2:
+			shot_clock = 0.0
+			tower.lightning_model.set_charge_progress(0.0)
 		return
 	var target_distance := tower.global_position.distance_to(target.global_position)
+	var in_attack_range := TowerRules.can_attack(target_distance, definition.attack_range, definition.detection_range)
+	if tower.tower_type == 2:
+		if not in_attack_range:
+			shot_clock = 0.0
+		tower.lightning_model.set_charge_progress(shot_clock / definition.cooldown)
 	var hit_position := target.get_aim_position()
 	var aimed := _aim_at(tower, hit_position, target_distance, delta)
-	if shot_clock < definition.cooldown or not aimed or not TowerRules.can_attack(target_distance, definition.attack_range, definition.detection_range):
+	if shot_clock < definition.cooldown or not aimed or not in_attack_range:
 		return
 	shot_clock = 0.0
 	if tower.tower_type == 3:

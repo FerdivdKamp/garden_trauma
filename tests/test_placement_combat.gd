@@ -129,7 +129,13 @@ func _run() -> void:
 	distant.global_position = lightning_tower.global_position + Vector3(5.5, 0, 4)
 	second.definition = DefinitionLoader.load_unit("res://data/units/blue_sphere.json")
 	second.definition.armor["electric"] = 0.5
-	lightning_attack._process(1.2)
+	var charge_step := lightning_attack.definition.cooldown / 4.0
+	_check(lightning_tower.lightning_model.idle_arc_count == 3, "Lightning starts with three arcs")
+	for expected_count in range(4, 7):
+		lightning_attack._process(charge_step)
+		_check(lightning_tower.lightning_model.idle_arc_count == expected_count, "Lightning adds arc %d during cooldown" % expected_count)
+	_check(fresh_blue.health == 75.0, "Charging does not damage the target")
+	lightning_attack._process(charge_step)
 	_check(is_equal_approx(fresh_blue.health, 75.0 - 12.0), "Lightning deals full damage to the first target once")
 	_check(is_equal_approx(second.health, 75.0 - 12.0 * 0.7 * 0.5), "Electric armor applies to chain damage")
 	_check(is_equal_approx(third.health, 75.0 - 12.0 * 0.7 * 0.7), "Second jump falls off again and can reach beyond tower range")

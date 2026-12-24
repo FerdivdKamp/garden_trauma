@@ -297,22 +297,24 @@ func _update_materials(valid: bool) -> void:
 		mesh_part.material_override = material
 	# Keep the GLB's own materials. Geometry transparency and an overlay make
 	# previews readable without replacing each imported material slot.
-	var imported_parts := laser_model.find_children("*", "MeshInstance3D", true, false)
+	_update_imported_preview(laser_model, valid)
 	if water_model != null:
-		imported_parts.append_array(water_model.find_children("*", "MeshInstance3D", true, false))
+		_update_imported_preview(water_model, valid, 0.35)
 	if lightning_model != null:
 		lightning_model.set_arcs_enabled(tower_type == 2 and not is_preview)
-		imported_parts.append_array(lightning_model.model.find_children("*", "MeshInstance3D", true, false))
-	for mesh_part in imported_parts:
-		mesh_part.transparency = 0.5 if is_preview else 0.0
-		if is_preview and not valid:
-			var warning := StandardMaterial3D.new()
-			warning.albedo_color = Color(1.0, 0.15, 0.15, 0.7)
-			warning.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			mesh_part.material_overlay = warning
-		else:
-			mesh_part.material_overlay = null
+		_update_imported_preview(lightning_model.model, valid)
 	if gumball_model != null:
 		gumball_model.set_preview(valid, is_preview)
 	if lava_model != null:
 		lava_model.set_preview(valid, is_preview)
+
+
+func _update_imported_preview(model: Node3D, valid: bool, preview_transparency := 0.5) -> void:
+	var warning: StandardMaterial3D
+	if is_preview and not valid:
+		warning = StandardMaterial3D.new()
+		warning.albedo_color = Color(1.0, 0.15, 0.15, 0.7)
+		warning.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	for mesh_part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		mesh_part.transparency = preview_transparency if is_preview else 0.0
+		mesh_part.material_overlay = warning

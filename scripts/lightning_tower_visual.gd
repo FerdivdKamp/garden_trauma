@@ -11,7 +11,7 @@ const MIN_IDLE_ARCS := 3
 @onready var discharge: LightningEffect = $Arcs/Discharge
 
 var idle_arc_count := MIN_IDLE_ARCS
-var count_timer := 0.0
+var sector_timer := 0.0
 var sector_offset := 0.0
 
 
@@ -25,27 +25,35 @@ func set_arcs_enabled(enabled: bool) -> void:
 	arcs.visible = enabled
 	set_process(enabled)
 	if enabled:
-		count_timer = 0.0
+		sector_timer = 0.0
 		_process(0.0)
 	else:
+		idle_arc_count = MIN_IDLE_ARCS
 		for arc in idle_arcs:
 			(arc as LightningEffect).stop()
 		discharge.stop()
 
 
 func _process(delta: float) -> void:
-	count_timer -= delta
-	if count_timer <= 0.0:
-		idle_arc_count = randi_range(MIN_IDLE_ARCS, idle_arcs.size())
-		count_timer = randf_range(0.25, 0.5)
+	sector_timer -= delta
+	if sector_timer <= 0.0:
+		sector_timer = randf_range(0.25, 0.5)
 		sector_offset = randf_range(0.0, TAU)
 	_refresh_idle_arcs(delta)
 
 
+func set_charge_progress(progress: float) -> void:
+	var steps := idle_arcs.size() - MIN_IDLE_ARCS + 1
+	var count := mini(MIN_IDLE_ARCS + floori(clampf(progress, 0.0, 1.0) * steps), idle_arcs.size())
+	if count != idle_arc_count:
+		idle_arc_count = count
+		if arcs.visible:
+			_refresh_idle_arcs(0.0)
+
+
 func _refresh_idle_arcs(delta: float) -> void:
 	# Reserve one place for the firing flash among the six visible arcs.
-	var max_idle_arcs := idle_arcs.size() - int(discharge.active)
-	var count := mini(idle_arc_count, max_idle_arcs)
+	var count := idle_arcs.size() - 1 if discharge.active else idle_arc_count
 	for index in idle_arcs.size():
 		var arc := idle_arcs[index] as LightningEffect
 		if index >= count:

@@ -38,8 +38,8 @@
       "kind": "tower",
       "id": "lightning_tower",
       "status": "active",
-      "source": "art/blender/towers/lightning_tower.blend",
-      "note": "Uses the authored muzzle empty and glass dome.",
+      "source": "art/blender/towers/lightning_tower2.blend",
+      "note": "Keep the muzzle Empty for the lightning arc origin.",
       "exports": [
         {
           "collection": "Collection",

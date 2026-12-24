@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://examples/previews/lava_lamp_preview.gd" id="1_preview"]
+[ext_resource type="PackedScene" path="res://scenes/lava_lamp_wax.tscn" id="2_wax"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.055, 0.067, 0.105, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.76, 1, 1)
+ambient_light_energy = 0.38
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.95
+glow_hdr_threshold = 0.75
+glow_hdr_scale = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Material_glass"]
+transparency = 1
+albedo_color = Color(0.49, 0.77, 0.94, 0.16)
+roughness = 0.16
+metallic_specular = 0.85
+rim_enabled = true
+rim = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_glass"]
+material = SubResource("Material_glass")
+top_radius = 0.92
+bottom_radius = 0.92
+height = 3.2
+rings = 0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="Material_housing"]
+albedo_color = Color(0.14, 0.18, 0.27, 1)
+metallic = 0.38
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Material_housing")
+top_radius = 0.95
+bottom_radius = 1.04
+height = 0.3
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_cap"]
+material = SubResource("Material_housing")
+top_radius = 0.88
+bottom_radius = 0.95
+height = 0.18
+rings = 0
+
+[sub_resource type="StyleBoxFlat" id="Style_zoom_panel"]
+bg_color = Color(0.075, 0.092, 0.145, 0.96)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[node name="LavaLampPreview" type="Node3D"]
+script = ExtResource("1_preview")
+
+[node name="PreviewEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_preview")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.55, -0.55, 0)
+light_color = Color(1, 0.89, 0.79, 1)
+light_energy = 1.05
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.15, 1.3, 0)
+light_color = Color(0.53, 0.75, 1, 1)
+light_energy = 0.65
+
+[node name="Lamp" type="Node3D" parent="."]
+
+[node name="GlassCylinder" type="MeshInstance3D" parent="Lamp"]
+cast_shadow = 0
+mesh = SubResource("Mesh_glass")
+
+[node name="Base" type="MeshInstance3D" parent="Lamp"]
+position = Vector3(0, -1.7, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Cap" type="MeshInstance3D" parent="Lamp"]
+position = Vector3(0, 1.64, 0)
+mesh = SubResource("Mesh_cap")
+
+[node name="Wax" parent="Lamp" instance=ExtResource("2_wax")]
+
+[node name="InspectionCamera" type="Camera3D" parent="."]
+position = Vector3(0, 0.74, 7)
+rotation = Vector3(-0.105, 0, 0)
+projection = 1
+current = true
+size = 5.2
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="ZoomPanel" type="PanelContainer" parent="Interface"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -76.0
+offset_right = 340.0
+offset_bottom = -24.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("Style_zoom_panel")
+
+[node name="Margin" type="MarginContainer" parent="Interface/ZoomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="ZoomControls" type="HBoxContainer" parent="Interface/ZoomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ZoomLabel" type="Label" parent="Interface/ZoomPanel/Margin/ZoomControls"]
+layout_mode = 2
+text = "Zoom"
+
+[node name="ZoomSlider" type="HSlider" parent="Interface/ZoomPanel/Margin/ZoomControls"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.8
+max_value = 2.0
+step = 0.1
+value = 1.0
+
+[node name="ZoomValue" type="Label" parent="Interface/ZoomPanel/Margin/ZoomControls"]
+custom_minimum_size = Vector2(34, 0)
+layout_mode = 2
+horizontal_alignment = 2
+text = "1.0x"
+
+[connection signal="value_changed" from="Interface/ZoomPanel/Margin/ZoomControls/ZoomSlider" to="." method="_set_zoom"]

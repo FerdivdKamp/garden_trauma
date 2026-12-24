@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/lava_lamp_visual.gd" id="1_lamp"]
+[ext_resource type="PackedScene" path="res://scenes/lava_lamp_wax.tscn" id="2_wax"]
 
 [node name="TowerRoot" type="Node3D"]
 script = ExtResource("1_lamp")
@@ -11,7 +12,9 @@ script = ExtResource("1_lamp")
 
 [node name="GlassChamber" type="Node3D" parent="VisualRoot"]
 
-[node name="LavaContents" type="Node3D" parent="VisualRoot"]
+[node name="LavaContents" parent="VisualRoot" instance=ExtResource("2_wax")]
+position = Vector3(0, 1.18, 0)
+scale = Vector3(0.5, 0.48, 0.5)
 
 [node name="TopCap" type="Node3D" parent="VisualRoot"]
 

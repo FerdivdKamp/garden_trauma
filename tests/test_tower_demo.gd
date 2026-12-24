@@ -75,8 +75,6 @@ func _run() -> void:
 		var count: int = lightning_model.idle_arcs.filter(func(arc): return arc.active).size()
 		arcs_in_range = arcs_in_range and count >= 3 and count <= 6
 	_check(arcs_in_range, "Three to six idle bolts stay active as they flicker")
-	lightning_model.idle_arc_count = 6
-	lightning_model._refresh_idle_arcs(0.0)
 	demo._on_field_changed(360.0, "turn_speed", demo.fields["turn_speed"]["number"])
 	demo._on_field_changed(4.0, "pawn_distance", demo.fields["pawn_distance"]["number"])
 	var health_before: float = demo.pawn_health
